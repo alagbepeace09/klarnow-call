@@ -25,9 +25,14 @@ export function AnimatedKlaro({ alt = '', onFail, priority, ...rest }) {
   useEffect(() => {
     const v = ref.current; if (!v) return undefined;
     // Pause when off screen to save battery.
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.05 }) : null;
+    const onScreen = () => { const r = v.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth; };
+    const sync = () => { if (!document.hidden && onScreen()) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); };
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(() => sync(), { threshold: [0, 0.05, 0.5] }) : null;
     if (io) io.observe(v);
-    return () => { if (io) io.disconnect(); };
+    document.addEventListener('visibilitychange', sync);
+    v.addEventListener('canplay', sync);
+    const t = setTimeout(sync, 1200); // after the hero's entrance animation settles
+    return () => { if (io) io.disconnect(); document.removeEventListener('visibilitychange', sync); v.removeEventListener('canplay', sync); clearTimeout(t); };
   }, [anim]);
   if (!anim) return <img src={KLARO_RENDER} alt={alt} width="1254" height="1254" fetchPriority={priority ? 'high' : undefined} onError={onFail} draggable="false" {...rest} />;
   return (
