@@ -48,7 +48,7 @@ export const ANNOTATIONS = {
     who: 'Authorised operator only (verified number permission).',
     input: 'New number or forwarding, plus any payment, verification and routing prerequisites.',
     record: 'Number moves through requested, configuring, failed or live.',
-    next: 'Status shows on 05. Klarnow pilot ops see failure reason, last attempt and retest internally.',
+    next: 'Status shows on 05. Klaro Call pilot ops see failure reason, last attempt and retest internally.',
     states: [['pending', 'A successful payment alone does not prove calls can reach Klaro.']]
   },
   '07': {

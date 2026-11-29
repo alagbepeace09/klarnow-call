@@ -44,3 +44,22 @@ export async function sendCode(to, code, name, biz) {
   }
   return { ok: true };
 }
+
+/** Contact form: sends the visitor's message to the team (CONTACT_EMAIL, or OPS_EMAILS). */
+export const contactTo = () => String(process.env.CONTACT_EMAIL || process.env.OPS_EMAILS || '').split(/[\s,]+/).filter((e) => e.includes('@'));
+
+export async function sendContact({ name, email, business, topic, message }) {
+  const to = contactTo();
+  if (LOCAL && !KEY) { console.log('[local] contact message', { to, name, email, business, topic, message }); return { ok: true, local: true }; }
+  if (!KEY || !to.length) return { ok: false, reason: 'not_configured' };
+  const body = '<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Arial,sans-serif;color:#121214;font-size:15px;line-height:1.55">' +
+    '<p><b>New message from the Klaro Call contact page</b></p>' +
+    '<p>Name: ' + esc(name) + '<br>Email: ' + esc(email) + '<br>Business: ' + esc(business || '—') + '<br>Topic: ' + esc(topic) + '</p>' +
+    '<p style="white-space:pre-wrap;border-left:3px solid #7346ff;padding-left:12px">' + esc(message) + '</p></body></html>';
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: FROM, to, reply_to: email, subject: 'Klaro Call contact: ' + topic + ' (' + name + ')', html: body })
+  });
+  return { ok: r.ok, reason: r.ok ? '' : 'send_failed' };
+}

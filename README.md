@@ -19,7 +19,7 @@ The Klaro Call landing page, plus the first three onboarding screens from the V1
 - Vite + React 18 (no UI library)
 - Plain CSS: `src/styles/theme.css` (tokens), `src/styles/app.css` (flow + Klaro) and `src/styles/landing.css`
 - Klaro is a pure-CSS character (`src/components/Klaro.jsx`) with 7 moods: welcome, thinking, listening, speaking, working, success, attention
-- Fonts: Geist and Geist Mono (Google Fonts)
+- Fonts: Instrument Sans and JetBrains Mono (Google Fonts)
 
 ## Run locally
 ```bash

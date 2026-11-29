@@ -70,7 +70,7 @@ function PhoneCard({ ws, role, go, ann }) {
         <div className="a-dark-foot"><button className="ab ab-glass" onClick={() => go('/app/number')}>Website snippets<Icon name="arrow" size="sm" /></button></div>
       </>) : n.status === 'requested' ? (<>
         <p className="a-dark-t">Number requested</p>
-        <p className="a-dark-p">The Klarnow team is setting it up. It will appear here with Copy and Call buttons.</p>
+        <p className="a-dark-p">The Klaro Call team is setting it up. It will appear here with Copy and Call buttons.</p>
         <div className="a-dark-foot"><span className="a-mute">Requested {n.requestedAt}</span><button className="ab ab-glass" onClick={() => go('/app/number')}>View request</button></div>
       </>) : (<>
         <p className="a-dark-t">Next: get a number</p>
@@ -684,7 +684,7 @@ function NumberPage({ ws, role, save, saving }) {
           <div className="a-card a-dark a-num-card">
             <div className="a-card-top"><h2>Phone number</h2>{n.status === 'live' ? <span className="ap t-green on-dark"><i />Live · {ws.klaro} answers</span> : <span className="ap t-amber on-dark"><i />Ready · not answering yet</span>}</div>
             <NumberHero ws={ws} />
-            <p className="a-dark-p">{n.status === 'live' ? 'Calls to this number are answered by ' + ws.klaro + ' and show up in Calls & Enquiries.' : 'The Klarnow team has set this number up for you. ' + ws.klaro + ' starts answering when the team switches it to live, and you’ll see “Live” here.'}</p>
+            <p className="a-dark-p">{n.status === 'live' ? 'Calls to this number are answered by ' + ws.klaro + ' and show up in Calls & Enquiries.' : 'The Klaro Call team has set this number up for you. ' + ws.klaro + ' starts answering when the team switches it to live, and you’ll see “Live” here.'}</p>
           </div>
           <div className="a-card flat">
             <h3 className="a-h3">Put it on your website</h3>
@@ -722,7 +722,7 @@ function NumberPage({ ws, role, save, saving }) {
           </div>
           <div className="a-card a-dark">
             <div className="a-card-top"><h2>What happens next</h2><span className="ap t-amber on-dark"><i />Being set up</span></div>
-            <p className="a-dark-p">The Klarnow team is setting up your number. When it’s ready it appears here and on your Command Centre, with buttons to copy it, call it and add it to your website.</p>
+            <p className="a-dark-p">The Klaro Call team is setting up your number. When it’s ready it appears here and on your Command Centre, with buttons to copy it, call it and add it to your website.</p>
           </div>
         </div>
       )}
@@ -744,7 +744,7 @@ function NumberPage({ ws, role, save, saving }) {
             <button className="ab ab-dark" type="submit" disabled={saving}>{saving ? 'Sending…' : n.status === 'requested' ? 'Update request' : 'Request my number'}</button>
             {editing && <button className="ab ab-light" type="button" onClick={() => setEditing(false)}>Keep current request</button>}
           </div>
-          <p className="a-fine">The Klarnow team sets up the number and adds it here, usually within one working day. Nothing is charged from this screen.</p>
+          <p className="a-fine">The Klaro Call team sets up the number and adds it here, usually within one working day. Nothing is charged from this screen.</p>
         </form>
       )}
     </div>

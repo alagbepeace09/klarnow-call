@@ -121,7 +121,7 @@ function Hero({ onStart }) {
           <div className="hx-alt"><span>No website?</span> <button className="link" onClick={() => onStart('', true)}>Describe your business instead</button></div>
           <ul className="hx-assure">
             <li><span>+</span>Built from your website</li>
-            <li><span>+</span>Hear it call your phone</li>
+            <li><span>+</span>Hear an example call</li>
             <li><span>+</span>Live only when you say</li>
           </ul>
         </div>
@@ -729,11 +729,12 @@ function FinalCta({ onStart }) {
 }
 
 /* ---------- footer ---------- */
-function Footer() {
+function Footer({ signedIn }) {
   const cols = [
     ['Product', [['Platform', '#platform'], ['How it works', '#how'], ['Listen in', '#listen'], ['Pricing', '#pricing']]],
     ['Use cases', [['Trades', '#industries'], ['Clinics', '#industries'], ['Salons', '#industries'], ['Restaurants', '#industries']]],
-    ['Help', [['FAQ', '#faq'], ['Control & privacy', '#control'], ['Callers', '#callers'], ['Back to top', '#top']]]
+    ['Help', [['FAQ', '#faq'], ['Control & privacy', '#control'], ['Callers', '#callers'], ['Contact us', '/contact']]],
+    ['Account', [[signedIn ? 'Open my workspace' : 'Sign in', signedIn ? '/app' : '/signin'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Cookies', '/cookies']]]
   ];
   return (
     <footer className="ft">
@@ -776,7 +777,7 @@ export default function Landing({ onStart, theme, onToggleTheme, signedIn, onOpe
         <Faq />
         <FinalCta onStart={onStart} />
       </main>
-      <Footer />
+      <Footer signedIn={signedIn} />
     </div>
   );
 }

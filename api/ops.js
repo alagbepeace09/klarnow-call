@@ -1,4 +1,4 @@
-// Klarnow team page: see number requests and assign real numbers to workspaces.
+// Klaro Call team page: see number requests and assign real numbers to workspaces.
 import { readBody, send, methodNotAllowed } from './_lib/http.js';
 import { get, set, storeReady } from './_lib/store.js';
 import { cookies } from './_lib/http.js';
@@ -20,8 +20,8 @@ const summary = (ws) => {
 export default async function handler(req, res) {
   if (!storeReady()) return send(res, 503, { error: 'storage_not_configured' });
   const email = await opsUser(req).catch(() => null);
-  if (!email) return send(res, 401, { error: 'signed_out', message: 'Sign in with your Klarnow team email.' });
-  if (!isOps(email)) return send(res, 403, { error: 'not_ops', message: email + ' isn’t on the Klarnow team list (OPS_EMAILS in Vercel).' });
+  if (!email) return send(res, 401, { error: 'signed_out', message: 'Sign in with your Klaro Call team email.' });
+  if (!isOps(email)) return send(res, 403, { error: 'not_ops', message: email + ' isn’t on the Klaro Call team list (OPS_EMAILS in Vercel).' });
 
   if (req.method === 'GET') {
     const idx = (await get('ws:index')) || [];

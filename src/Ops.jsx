@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon from './components/Icons.jsx';
 import { BrandMark, ThemeToggle } from './components/Brand.jsx';
 
-/** Klarnow team page: number requests from every workspace; assign a real number or mark it live. */
+/** Klaro Call team page: number requests from every workspace; assign a real number or mark it live. */
 export default function Ops({ onSignIn, onHome, theme, onToggleTheme }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(null);
@@ -35,7 +35,7 @@ export default function Ops({ onSignIn, onHome, theme, onToggleTheme }) {
       <div className="adm-glow" aria-hidden="true" />
       <main className="ops-wrap" id="main-content">
         <div className="adm-bar">
-          <div className="adm-bar-l"><a className="adm-brand" href="/" onClick={(e) => { e.preventDefault(); onHome(); }}><BrandMark /><span>klaro<em>call</em></span></a><span className="adm-crumb">Klarnow team · Numbers</span></div>
+          <div className="adm-bar-l"><a className="adm-brand" href="/" onClick={(e) => { e.preventDefault(); onHome(); }}><BrandMark /><span>klaro<em>call</em></span></a><span className="adm-crumb">Klaro Call team · Numbers</span></div>
           <div className="adm-bar-r">{data && <span className="ap t-violet"><i />{data.me}</span>}{onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} className="a-theme" />}</div>
         </div>
 
@@ -43,7 +43,7 @@ export default function Ops({ onSignIn, onHome, theme, onToggleTheme }) {
         {err && (
           <div className="a-card a-empty-big">
             <div>
-              <h2>{err.status === 401 ? 'Sign in with your Klarnow team email' : err.status === 403 ? 'This page is for the Klarnow team' : 'Something went wrong'}</h2>
+              <h2>{err.status === 401 ? 'Sign in with your Klaro Call team email' : err.status === 403 ? 'This page is for the Klaro Call team' : 'Something went wrong'}</h2>
               <p className="a-p">{err.message}{err.status === 403 ? ' Add the email to OPS_EMAILS in Vercel, then redeploy.' : ''}</p>
               {err.status === 401 && <div className="a-actions" style={{ marginTop: 14 }}><button className="ab ab-dark" onClick={onSignIn}>Sign in</button></div>}
             </div>
@@ -52,7 +52,7 @@ export default function Ops({ onSignIn, onHome, theme, onToggleTheme }) {
 
         {data && (
           <div className="a-page">
-            <header className="a-head"><div><p className="a-eyebrow">Private · Klarnow team only</p><h1>Phone numbers</h1><p className="a-sub">Businesses request a number in their dashboard. Add the real number here and it appears for them straight away.</p></div></header>
+            <header className="a-head"><div><p className="a-eyebrow">Private · Klaro Call team only</p><h1>Phone numbers</h1><p className="a-sub">Businesses request a number in their dashboard. Add the real number here and it appears for them straight away.</p></div></header>
             <div className="a-toolbar">
               <div className="a-seg" role="tablist" aria-label="Filter">
                 <button role="tab" aria-selected={filter === 'todo'} className={filter === 'todo' ? 'on' : ''} onClick={() => setFilter('todo')}>To do <em>{count('requested')}</em></button>

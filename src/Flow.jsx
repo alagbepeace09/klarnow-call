@@ -5,6 +5,7 @@ import Ally from './components/Ally.jsx';
 import { Brand, ThemeToggle } from './components/Brand.jsx';
 import { PRESETS, TRIES, sampleSummary, kindFrom, cleanUrl, validUrl, nameFrom, greetingFor, sampleScript, speak, stopSpeech } from './data.js';
 import { Tag } from './components/Review.jsx';
+import { PrivacyDrawer } from './Pages.jsx';
 
 const VOICES = { warm: ['Warm', 'Friendly, British'], bright: ['Bright', 'Upbeat, quick'], calm: ['Calm', 'Low, unhurried'] };
 const KINDS = ['restaurant', 'plumbing', 'dental', 'salon', 'general'];
@@ -63,7 +64,7 @@ export default class Flow extends Component {
         klaroName: 'Klaro', voice: 'warm', voiceOpen: false, newSvc: '',
         cc: '+44', phone: '', consent: false,
         call: 'idle', seconds: 0, talk: 'speaking', summaryReady: false, scriptIdx: 0, previewDone: false,
-        saveOpen: false, toast: '', protoOpen: false, simScan: 'success', simCall: 'answered', rm: false, playing: false
+        saveOpen: false, privacyOpen: false, toast: '', protoOpen: false, simScan: 'success', simCall: 'answered', rm: false, playing: false
       },
       manual ? fill('restaurant', url, true) : init.state ? fill(kindFrom(url), url, false) : blank(url)
     );
@@ -109,6 +110,8 @@ export default class Flow extends Component {
     if (this.tick) { clearInterval(this.tick); this.tick = null; }
   }
   toTop() { try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); } }
+  closePrivacy = () => this.setState({ privacyOpen: false });
+
   toast(msg) { this.setState({ toast: msg }); clearTimeout(this.toastT); this.toastT = setTimeout(() => this.setState({ toast: '' }), 3600); }
   reset(over, cb) { this.clearTimers(); stopSpeech(); this.toTop(); this.setState(Object.assign({ saveOpen: false, protoOpen: false, playing: false }, over), cb); }
 
@@ -552,7 +555,7 @@ export default class Flow extends Component {
                   </div>
                   <label className="kc-consent" htmlFor="kc-consent">
                     <input type="checkbox" id="kc-consent" checked={s.consent} onChange={() => this.setState({ consent: !s.consent })} />
-                    <span>Yes, ring me now with one demo call from Klaro Call. The call is recorded so I get a summary. <button className="link" onClick={(e) => { e.preventDefault(); this.toast('The privacy notice opens in a drawer in the build.'); }}>Privacy notice</button></span>
+                    <span>Yes, ring me now with one demo call from Klaro Call. The call is recorded so I get a summary. <button className="link" onClick={(e) => { e.preventDefault(); this.setState({ privacyOpen: true }); }}>Privacy notice</button></span>
                   </label>
                   <button className="btn btn-primary btn-lg btn-block" disabled={!(phoneValid && s.consent)} onClick={() => this.callMe()}><Icon name="phone" />Call me now</button>
                   <span className="kc-fine" style={{ textAlign: 'center' }}>{!phoneValid ? 'Enter your mobile number to continue' : !s.consent ? 'Tick the box to agree to the demo call' : 'One call, about two minutes. Standard rates may apply.'}</span>
@@ -653,6 +656,7 @@ export default class Flow extends Component {
           </main>
         )}
 
+        <PrivacyDrawer open={s.privacyOpen} onClose={this.closePrivacy} />
         {s.toast && <div className="kc-toast" role="status"><Icon name="info" size="sm" style={{ color: '#dfff75' }} />{s.toast}</div>}
 
       </div>

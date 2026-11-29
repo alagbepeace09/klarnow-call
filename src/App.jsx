@@ -4,6 +4,7 @@ import Flow from './Flow.jsx';
 import Verify from './Verify.jsx';
 import Workspace from './Workspace.jsx';
 import Ops from './Ops.jsx';
+import { NotFound, LegalPage, Contact, ErrorBoundary } from './Pages.jsx';
 import Klaro from './components/Klaro.jsx';
 import { useTheme } from './components/Brand.jsx';
 import { ReviewPanel, AnnotationDock } from './components/Review.jsx';
@@ -36,7 +37,10 @@ function readRoute() {
     const ws = { '': 'home', enquiries: 'enquiries', 'needs-you': 'needs', number: 'number', studio: 'studio', settings: 'settings' }[sub] || 'home';
     return { view: 'app', ws, enquiry: p.get('e') || '', filter: p.get('f') || 'all', teach: p.get('teach') || '', key: 'app' };
   }
-  return { view: 'landing', key: 'landing' };
+  if (['/privacy', '/terms', '/cookies'].includes(path)) return { view: 'legal', doc: path.slice(1), key };
+  if (path === '/contact') return { view: 'contact', key };
+  if (path === '/' || path === '/index.html') return { view: 'landing', key: 'landing' };
+  return { view: 'notfound', key };
 }
 
 const SCREEN = { home: '05', enquiries: '07', needs: '08', number: '06', studio: '09', settings: '05' };
@@ -148,6 +152,9 @@ export default function App() {
       page = <Workspace ws={sample} apply={applySample} live={false} review={review} me={role === 'member' ? 'tolu' : 'dami'} realRole={role}
         role={role} setRole={setRole} view={route.ws} enquiryId={route.enquiry} filter={route.filter} teach={route.teach} go={go} sim={sim} onHome={home} onSetup={() => go('/', { fresh: true })} onSignOut={home} {...common} />;
     }
+  } else if (route.view === 'legal' || route.view === 'contact' || route.view === 'notfound') {
+    const pp = { key: route.key, go, signedIn: !!session, theme, onToggleTheme: toggleTheme };
+    page = route.view === 'legal' ? <LegalPage doc={route.doc} {...pp} /> : route.view === 'contact' ? <Contact {...pp} /> : <NotFound {...pp} />;
   } else {
     page = <Landing key={route.key} onStart={start} signedIn={!!session} onOpenApp={() => go('/app')} onSignIn={() => go('/signin')} {...common} />;
   }
@@ -155,7 +162,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#main-content" onClick={(e) => { e.preventDefault(); const m = document.querySelector('main'); if (m) { m.setAttribute('tabindex', '-1'); m.focus(); } }}>Skip to content</a>
-      {page}
+      <ErrorBoundary resetKey={route.key} pageProps={{ go, signedIn: !!session, theme, onToggleTheme: toggleTheme }}>{page}</ErrorBoundary>
       <AnnotationDock key={screen} screen={screen} show={review && ann} onClose={() => setAnn(false)} />
       <ReviewPanel show={review} go={(u) => go(u, { fresh: true })} ann={ann} setAnn={setAnn} motion={motion} setMotion={setMotion} role={role} setRole={setRole} sim={sim} setSim={setSim} onReset={reset} />
     </>

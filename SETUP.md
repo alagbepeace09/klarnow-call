@@ -23,6 +23,10 @@ The site reads real websites straight away. Real email codes and shared company 
 
 Add `OPS_EMAILS` in Vercel → Environment Variables, with the Klarnow team emails separated by commas (e.g. `goodness@klarnow.co.uk, peace@example.com`). Those people can open **/ops**, sign in with their email, see every business that requested a number, and assign the real number. It then appears in that business's dashboard with Copy, Call and website snippets. Use **Mark live** only once Klaro really answers calls on that number.
 
+## Contact page
+
+Messages from **/contact** are emailed with Resend to `CONTACT_EMAIL` (comma-separated). If that isn't set, they go to the `OPS_EMAILS` list. Until a Resend domain is verified, Resend only delivers to the email on the Resend account, so use that address for now.
+
 ## 4. Redeploy
 
 Vercel → **Deployments** → latest → **Redeploy** (environment variables only apply to new deployments).

@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   if (!url || String(url).length > 300) return send(res, 400, { error: 'bad_url', message: 'Enter a website address like yourbusiness.co.uk.' });
   try {
     if (storeReady() && (await hit('rl:scan:' + ipOf(req), 3600)) > 40) {
-      return send(res, 429, { error: 'too_many', message: 'Too many website reads from this connection. Try again in an hour, or enter details yourself.' });
+      return send(res, 429, { error: 'too_many', message: 'Too many website reads from this connection. Try again in an hour, or choose “Describe your business instead”.' });
     }
   } catch (e) { /* rate limit is best effort */ }
   try {

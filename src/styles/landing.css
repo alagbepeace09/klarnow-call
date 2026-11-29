@@ -409,7 +409,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .ft-word em { font-style: normal; font-weight: 400; opacity: .6; margin-left: .12em; }
 .ft-mark { width: clamp(64px, 8vw, 116px); height: auto; flex: none; }
 .ft-brand p { margin: 18px 0 0; color: rgba(255,255,255,.6); font-size: 16px; }
-.ft-cols { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; }
+.ft-cols { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 28px 20px; }
 .ft-cols div { display: flex; flex-direction: column; gap: 12px; }
 .ft-cols b { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 400; margin-bottom: 6px; display: flex; gap: 22px; color: rgba(255,255,255,.9); }
 .ft-cols b span { color: rgba(255,255,255,.45); }

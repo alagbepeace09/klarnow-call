@@ -11,7 +11,8 @@ function localApi() {
     '/api/me': './api/me.js',
     '/api/logout': './api/logout.js',
     '/api/workspace': './api/workspace.js',
-    '/api/ops': './api/ops.js'
+    '/api/ops': './api/ops.js',
+    '/api/contact': './api/contact.js'
   };
   return {
     name: 'klaro-local-api',

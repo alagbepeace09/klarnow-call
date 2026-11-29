@@ -94,5 +94,5 @@ export function publicView(u) {
   return { signedIn: true, me: { email: u.email, name: u.me.name, role: u.me.role, team: u.me.team }, workspace: u.ws.state, personal: !!u.ws.personal, domain: u.ws.domain };
 }
 
-/** Klarnow team members who can assign numbers (comma-separated OPS_EMAILS in Vercel). */
+/** Klaro Call team members who can assign numbers (comma-separated OPS_EMAILS in Vercel). */
 export const isOps = (email) => String(process.env.OPS_EMAILS || '').toLowerCase().split(/[\s,]+/).filter(Boolean).includes(String(email || '').toLowerCase());
