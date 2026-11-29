@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NUM_STATES } from '../WorkspaceMore.jsx';
 import { ANNOTATIONS, PERMISSION_FLAGS } from '../annotations.js';
 
 const KIND_LABEL = { demo: 'Demo', pending: 'Pending', live: 'Live', failure: 'Failure', recovery: 'Recovery', flag: 'Product review' };
@@ -88,6 +89,10 @@ export function ReviewPanel({ show, go, ann, setAnn, motion, setMotion, role, se
           <div className="rv-row"><span>Website scan</span><Seg label="Website scan" value={sim.scan} onChange={(v) => setSim({ ...sim, scan: v })} options={[['success', 'Works'], ['fails', 'Fails']]} /></div>
           <div className="rv-row"><span>Test call</span><Seg label="Test call" value={sim.call} onChange={(v) => setSim({ ...sim, call: v })} options={[['answered', 'Answered'], ['unanswered', 'No answer'], ['fails', 'Fails']]} /></div>
           <div className="rv-row"><span>Confirmation email</span><Seg label="Confirmation email" value={sim.email} onChange={(v) => setSim({ ...sim, email: v })} options={[['fail-once', 'Fails once'], ['fail', 'Always fails'], ['ok', 'Delivers']]} /></div>
+          <div className="rv-row col"><span>Number & payment <em>(opens Number & Go Live)</em></span>
+            <div className="rv-sel"><select aria-label="Number and payment state" value={sim.num || 'real'} onChange={(e) => { setSim({ ...sim, num: e.target.value }); if (e.target.value !== 'real') go('/app/number'); }}>
+              {NUM_STATES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select></div></div>
           <div className="rv-row"><span>Next save</span><Seg label="Next save" value={sim.save} onChange={(v) => setSim({ ...sim, save: v })} options={[['ok', 'Succeeds'], ['fail', 'Fails']]} /></div>
           <button className="rv-reset" onClick={() => { onReset(); setOpen(false); }}>Reset demo data</button>
           <p className="rv-note">Simulated outcomes only affect sample data. Sign-in codes and website reading are real. Add ?review=0 to the address to hide these tools.</p>

@@ -39,7 +39,7 @@ function Chips({ items, setItems, placeholder, label, validate, max = 10, disabl
 }
 
 /* ---------- Onboarding 04–06 ---------- */
-export function SetupFlow({ ws, role, save, saving, go, step: stepIn, me }) {
+export function SetupFlow({ ws, role, save, saving, go, step: stepIn, me, design }) {
   const owner = role === 'owner';
   const h = handoverOf(ws);
   const n = numberOf(ws);
@@ -131,6 +131,7 @@ export function SetupFlow({ ws, role, save, saving, go, step: stepIn, me }) {
           ) : (
             <div className="a-note" role="note"><span className="a-note-ic"><Icon name="info" size="sm" /></span><p><b>Number {n.status === 'requested' ? 'already requested' : n.status === 'live' ? 'live' : 'ready'}.</b> {n.value ? 'Your Klaro number is ' + n.value + '.' : 'The Klaro Call team is setting it up.'}</p></div>
           )}
+          {design && design !== 'real' && <div className="np-in-setup"><p className="a-eyebrow">Design preview · review mode only</p>{design === 'pay' ? <PaymentPanel ws={ws} me={me} compact onLater={() => goStep(3)} /> : <NumberStatusDesign ws={ws} state={design} me={me} go={go} />}</div>}
           {route !== 'later' && n.status === 'none' && <p className="a-fine">This sends a request to the Klaro Call team. They set the number up, usually within one working day, and email you when it’s ready. Nothing is charged here.</p>}
           {err && <p className="a-err" role="alert"><Icon name="alert" size="sm" />{err}</p>}
           <div className="su-foot">
@@ -406,5 +407,97 @@ export function TimeZoneCard({ ws, owner, save, saving }) {
         </div>
       ) : <p className="a-p">{(opts.find((z) => z[0] === cur) || [])[1]}</p>}
     </section>
+  );
+}
+
+/* ---------- Number payment + status designs (items 26, 28, 37 in the dev-team doc) ----------
+   Shown in review mode from the review panel ("Number & payment"). Live workspaces keep the free
+   request until Stripe is connected to this site. */
+export const NUM_STATES = [
+  ['real', 'Real data'], ['pay', 'Pay £15'], ['processing', 'Processing'], ['cancelled', 'Cancelled'], ['failed', 'Payment failed'],
+  ['paid', 'Paid'], ['review', 'Under review'], ['action', 'Docs needed'], ['retrying', 'Retrying'], ['test', 'Test number']
+];
+
+function Steps({ at }) {
+  const s = ['Pay', 'Set up', 'Ready', 'Live'];
+  return (
+    <ol className="np-steps" aria-label="Number progress">
+      {s.map((x, i) => <li key={x} className={i < at ? 'done' : i === at ? 'on' : ''} aria-current={i === at ? 'step' : undefined}><span>{i < at ? <Icon name="check" size="sm" /> : i + 1}</span>{x}</li>)}
+    </ol>
+  );
+}
+
+export function PaymentPanel({ ws, me, compact, onLater }) {
+  const [plan, setPlan] = useState('once');
+  const email = ws.people && ws.people[me] ? ws.people[me].email : me;
+  return (
+    <section className={'a-card np-pay' + (compact ? ' compact' : '')} aria-labelledby="np-pay-h">
+      <div className="np-pay-l">
+        <p className="a-eyebrow">Your Klaro number</p>
+        <h2 id="np-pay-h" className="np-h">£15 <small>{plan === 'once' ? 'one-off' : 'a month'}</small></h2>
+        <ul className="np-covers">
+          <li><Icon name="check" size="sm" />A UK phone number set up for {ws.biz}</li>
+          <li><Icon name="check" size="sm" />{plan === 'once' ? 'Covers your first month, counted from the day it goes live' : 'Billed monthly from the day it goes live. Cancel any time'}</li>
+          <li><Icon name="check" size="sm" />{ws.klaro} answers every call to it once it’s live</li>
+        </ul>
+      </div>
+      <div className="np-pay-r">
+        <fieldset className="a-seg np-plan"><legend className="sr-only">How to pay</legend>
+          {[['once', 'Pay once'], ['monthly', 'Monthly']].map(([v, l]) => <label key={v} className={plan === v ? 'on' : ''}><input type="radio" name="np-plan" className="sr-only" checked={plan === v} onChange={() => setPlan(v)} />{l}</label>)}
+        </fieldset>
+        <a className="ab ab-dark np-cta" href="#stripe" onClick={(e) => e.preventDefault()}>Pay £15 with Stripe<Icon name="upright" size="sm" /></a>
+        <p className="a-fine">Opens Stripe’s secure checkout in a new tab. Use <b>{email}</b> at checkout so we can match your payment to {ws.biz}.</p>
+        <div className="np-row"><button className="ab ab-light">I’ve paid, check again</button>{onLater && <button className="a-link" onClick={onLater}>Pay later and continue</button>}</div>
+      </div>
+    </section>
+  );
+}
+
+const STATUS = {
+  processing: { at: 0, tone: 'amber', badge: 'Processing', title: 'Your payment is processing', body: 'Stripe is still confirming it. This usually takes under a minute, sometimes longer for bank transfers. This page checks again every 15 seconds.', act: [['I’ve paid, check again', 'dark']] },
+  cancelled: { at: 0, tone: 'grey', badge: 'Not paid', title: 'Payment cancelled', body: 'You left Stripe before paying, so nothing was charged. Your receptionist is saved; pay whenever you’re ready.', act: [['Pay £15 with Stripe', 'dark'], ['Pay later', 'light']] },
+  failed: { at: 0, tone: 'red', badge: 'Payment failed', title: 'The payment didn’t go through', body: 'Your bank declined it or the card details didn’t match. Nothing was charged. Try again, or use another card.', act: [['Try again', 'dark'], ['Use another card', 'light']] },
+  paid: { at: 1, tone: 'green', badge: 'Paid · being set up', title: 'Payment received', body: 'Thanks, we’ve got your £15. We’re setting up your number now. Most numbers are ready within a few minutes; we email you when it is.', act: [] },
+  review: { at: 1, tone: 'amber', badge: 'Under review', title: 'We’re reviewing your number order', body: 'The phone network checks every new business number before it can take calls. This can take 1 to 3 working days. You don’t need to do anything.', act: [] },
+  action: { at: 1, tone: 'red', badge: 'Action needed', title: 'Upload two documents to activate your number', body: 'UK phone networks need proof of your business and its address before they switch a number on. Upload both below; we send them to the network for you.', act: [], docs: true },
+  retrying: { at: 1, tone: 'amber', badge: 'Retrying', title: 'A temporary hiccup, we’re retrying', body: 'Setting up your number hit a temporary problem on the network’s side. We retry automatically. You don’t need to pay again.', act: [] },
+  test: { at: 2, tone: 'grey', badge: 'Test number', title: 'This is a test number', body: 'SIM-4471 is a simulated number for trying the workspace. It can’t receive real calls, so don’t put it on your website.', act: [], value: 'SIM-4471' }
+};
+
+export function NumberStatusDesign({ ws, state, me, go }) {
+  if (state === 'pay') return <><Steps at={0} /><PaymentPanel ws={ws} me={me} /></>;
+  const st = STATUS[state];
+  if (!st) return null;
+  return (
+    <>
+      <Steps at={st.at} />
+      <div className="a-pair">
+        <section className={'a-card np-st t-' + st.tone} aria-live="polite">
+          <div className="a-card-top"><span className={'ap t-' + st.tone}><i />{st.badge}</span>{state === 'processing' && <span className="a-mute sm np-spin">Checking…</span>}</div>
+          <h2 className="np-h2">{st.title}</h2>
+          <p className="a-p">{st.body}</p>
+          {st.value && <p className="np-test"><code>{st.value}</code><span>Can’t receive calls</span></p>}
+          {st.docs && (
+            <div className="np-docs">
+              {[['Proof of business', 'Companies House certificate, VAT registration or a recent business bank statement'], ['Proof of address', 'Utility bill, council tax or bank statement from the last 3 months, showing the business address']].map(([k, v]) => (
+                <label key={k} className="np-doc"><span className="np-doc-ic"><Icon name="doc" size="sm" /></span><span><b>{k}</b><em>{v}</em><small>PDF, JPG or PNG · up to 10 MB</small></span><span className="ab ab-light">Choose file</span><input type="file" className="sr-only" accept=".pdf,.jpg,.jpeg,.png" /></label>
+              ))}
+              <button className="ab ab-dark" disabled>Send for review</button>
+            </div>
+          )}
+          {st.act.length > 0 && <div className="a-actions">{st.act.map(([l, k]) => <button key={l} className={'ab ab-' + k}>{l}</button>)}</div>}
+        </section>
+        <section className="a-card flat">
+          <h3 className="a-h3">What happens next</h3>
+          <ol className="np-next">
+            <li className={st.at > 0 ? 'done' : ''}><b>Pay £15</b><span>One-off or monthly, through Stripe.</span></li>
+            <li className={st.at > 1 ? 'done' : st.at === 1 ? 'on' : ''}><b>We set up your number</b><span>Usually minutes; network checks can take 1 to 3 working days.</span></li>
+            <li className={st.at === 2 ? 'on' : ''}><b>Copy it to your website</b><span>It appears here with Copy and Call buttons.</span></li>
+            <li><b>Go live</b><span>{ws.klaro} starts answering. We email you.</span></li>
+          </ol>
+          <p className="a-fine">WhatsApp numbers are handled separately. <button className="a-link" onClick={() => go && go('/contact')}>Ask the team</button></p>
+        </section>
+      </div>
+    </>
   );
 }

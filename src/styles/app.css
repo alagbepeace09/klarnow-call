@@ -176,7 +176,7 @@
 .kc-banner b { font-weight: 600; }
 .banner-ok { background: var(--lime-wash); color: var(--lime-ink); }
 .banner-ok .ico { background: var(--lime); color: var(--ink); }
-.banner-err { background: var(--red-wash); color: #7a1a12; }
+.banner-err { background: var(--red-wash); color: var(--red-ink); }
 .banner-err .ico { background: #ffd9d3; color: var(--red-ink); }
 .banner-info { background: var(--violet-wash); color: #3b2490; }
 .banner-info .ico { background: #e3dbff; color: var(--violet-ink); }
@@ -186,7 +186,7 @@
 /* form fields */
 .kc-form { display: flex; flex-direction: column; gap: 22px; }
 .kc-field { display: flex; flex-direction: column; gap: 8px; }
-.kc-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: #333; font-weight: 500; }
+.kc-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); font-weight: 500; }
 .kc-src { font-family: var(--mono); text-transform: uppercase; letter-spacing: .03em; font-size: 10.5px; font-weight: 500; padding: 3px 8px; border-radius: 99px; background: var(--bg-3); color: var(--ink-2); display: inline-flex; gap: 5px; align-items: center; }
 .kc-src.check { background: var(--amber-wash); color: var(--amber-ink); }
 .kc-input, .kc-textarea, .kc-select { width: 100%; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); padding: 13px 14px; font-size: 16px; line-height: 1.4; outline: none; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
@@ -226,7 +226,7 @@
 /* ---------- call screen ---------- */
 .kc-phone { display: grid; grid-template-columns: 132px minmax(0,1fr); gap: 8px; }
 .kc-select { height: 52px; appearance: none; -webkit-appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%); background-position: calc(100% - 18px) 23px, calc(100% - 13px) 23px; background-size: 5px 5px; background-repeat: no-repeat; }
-.kc-consent { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line-3); cursor: pointer; font-size: 14px; line-height: 1.5; color: #333; }
+.kc-consent { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line-3); cursor: pointer; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .kc-consent input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ink); flex: none; cursor: pointer; }
 .kc-or { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted-2); }
 .kc-or::before, .kc-or::after { content: ""; flex: 1; height: 1px; background: var(--line-3); }

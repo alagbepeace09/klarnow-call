@@ -58,7 +58,7 @@ export default function App() {
   const [role, setRole] = useState(() => store.get('kc-role', 'owner'));
   const [ann, setAnn] = useState(() => local.get('kc-ann', '0') === '1');
   const [motion, setMotion] = useState(() => local.get('kc-motion', (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduce' : 'full'));
-  const [sim, setSim] = useState({ scan: 'success', call: 'answered', email: 'fail-once', save: 'ok' });
+  const [sim, setSim] = useState({ scan: 'success', call: 'answered', email: 'fail-once', save: 'ok', num: 'real' });
   const [flowScreen, setFlowScreen] = useState('02');
   const [review] = useState(() => {
     const m = (window.location.search.match(/[?&]review=([01])/) || [])[1];
@@ -137,7 +137,7 @@ export default function App() {
     if (session && session.me.role === 'owner') applyLive({ type: 'load-examples' }).catch(() => {});
     else dispatch({ type: 'reset' });
     if (!session) setRole('owner');
-    setSim({ scan: 'success', call: 'answered', email: 'fail-once', save: 'ok' });
+    setSim({ scan: 'success', call: 'answered', email: 'fail-once', save: 'ok', num: 'real' });
   };
 
   const screen = route.view === 'landing' ? '01' : route.view === 'flow' ? flowScreen : route.view === 'save' || route.view === 'signin' ? '04' : SCREEN[route.ws];

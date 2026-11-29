@@ -5,7 +5,7 @@ import Klaro from './components/Klaro.jsx';
 import { BrandMark, ThemeToggle } from './components/Brand.jsx';
 import { Tag } from './components/Review.jsx';
 import { counts, numberOf, telHref, kbOf, findAnswer, setupSteps } from './workspace/model.js';
-import { SetupFlow, SetupChecklist, NewEnquiry, EnquiryDetails, FollowUp, Connections, TimeZoneCard } from './WorkspaceMore.jsx';
+import { SetupFlow, SetupChecklist, NewEnquiry, EnquiryDetails, FollowUp, Connections, TimeZoneCard, NumberStatusDesign, NUM_STATES } from './WorkspaceMore.jsx';
 
 const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
@@ -670,8 +670,16 @@ function NumberHero({ ws, compact }) {
   );
 }
 
-function NumberPage({ ws, role, save, saving }) {
+function NumberPage({ ws, role, save, saving, design, me, go }) {
   const n = numberOf(ws);
+  if (design && design !== 'real') {
+    return (
+      <div className="a-page">
+        <header className="a-head"><div><p className="a-eyebrow">Number & Go Live · design preview</p><h1>{(NUM_STATES.find((x) => x[0] === design) || [])[1]}</h1><p className="a-sub">Review mode only. Real workspaces keep the free request until Stripe is connected.</p></div></header>
+        <NumberStatusDesign ws={ws} state={design} me={me} go={go} />
+      </div>
+    );
+  }
   const owner = role === 'owner';
   const [kind, setKind] = useState(n.kind || 'new');
   const [area, setArea] = useState(n.area || '');
@@ -724,6 +732,7 @@ function NumberPage({ ws, role, save, saving }) {
           <div className="a-snips two">
             <div className="a-snip"><div className="a-snip-top"><b>When you don’t answer</b><CopyBtn text={'**61*' + digits + '#'} /></div><code>{'**61*' + digits + '#'}</code></div>
             <div className="a-snip"><div className="a-snip-top"><b>When you’re busy</b><CopyBtn text={'**67*' + digits + '#'} /></div><code>{'**67*' + digits + '#'}</code></div>
+            <div className="a-snip"><div className="a-snip-top"><b>When it’s off or has no signal</b><CopyBtn text={'**62*' + digits + '#'} /></div><code>{'**62*' + digits + '#'}</code></div>
             <div className="a-snip"><div className="a-snip-top"><b>All calls</b><CopyBtn text={'**21*' + digits + '#'} /></div><code>{'**21*' + digits + '#'}</code></div>
             <div className="a-snip"><div className="a-snip-top"><b>Turn forwarding off</b><CopyBtn text="##002#" /></div><code>##002#</code></div>
           </div>
@@ -1242,10 +1251,10 @@ export default function Workspace({ ws, apply, live, review, onExamples, me, rea
           <main className="adm-content" id="main-content">
             {view === 'home' && <CommandCentre ws={ws} role={role} me={meP} go={go} openEnq={openEnq} ann={ann} live={live} onSetup={onSetup} onExamples={examples} domain={domain} personal={personal} />}
             {view === 'enquiries' && <Enquiries ws={ws} role={role} filter={filter} q={q} setFilter={(f) => go('/app/enquiries' + (f === 'all' ? '' : '?f=' + f))} openEnq={openEnq} ann={ann} live={live} onSetup={onSetup} onExamples={examples} onNew={() => setNewOpen(true)} />}
-            {view === 'setup' && (live ? <SetupFlow ws={ws} role={role} save={save} saving={saving} go={go} step={step} me={me} /> : <NextReview which="setup" go={go} role={role} onSetup={onSetup} />)}
+            {view === 'setup' && (live ? <SetupFlow ws={ws} role={role} save={save} saving={saving} go={go} step={step} me={me} design={review && sim ? sim.num : null} /> : <NextReview which="setup" go={go} role={role} onSetup={onSetup} />)}
             {view === 'connections' && (live ? <Connections ws={ws} role={role} save={save} saving={saving} go={go} /> : <NextReview which="connections" go={go} role={role} onSetup={onSetup} />)}
             {view === 'needs' && <NeedsYou ws={ws} role={role} save={save} saving={saving} openEnq={openEnq} ann={ann} go={go} live={live} />}
-            {view === 'number' && (live ? <NumberPage ws={ws} role={role} save={save} saving={saving} /> : <NextReview which={view} go={go} role={role} onSetup={onSetup} />)}
+            {view === 'number' && (live || (review && sim && sim.num && sim.num !== 'real') ? <NumberPage ws={ws} role={role} save={save} saving={saving} design={review && sim ? sim.num : null} me={me} go={go} /> : <NextReview which={view} go={go} role={role} onSetup={onSetup} />)}
             {view === 'studio' && (live ? <KlaroStudio ws={ws} role={role} save={save} saving={saving} teach={teach} go={go} /> : <NextReview which={view} go={go} role={role} onSetup={onSetup} />)}
             {view === 'settings' && <Settings ws={ws} me={me} realRole={realRole} role={role} save={save} saving={saving} domain={domain} personal={personal} theme={theme} onToggleTheme={onToggleTheme} onSignOut={onSignOut} live={live} />}
           </main>
