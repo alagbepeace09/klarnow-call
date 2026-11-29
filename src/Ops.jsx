@@ -23,7 +23,7 @@ export default function Ops({ onSignIn, onHome, theme, onToggleTheme }) {
     const j = await r.json().catch(() => ({}));
     setBusy('');
     if (!r.ok) { setMsg(j.message || 'Couldn’t save. Nothing changed.'); return; }
-    setMsg(action === 'assign' ? 'Number saved. The business sees it in their dashboard now.' : action === 'live' ? 'Marked live.' : 'Number removed.');
+    setMsg((action === 'assign' ? 'Number saved. The business sees it in their dashboard now.' : action === 'live' ? 'Marked live.' : 'Number removed.') + (j.emailed ? ' ' + j.emailed : ''));
     load();
   };
 

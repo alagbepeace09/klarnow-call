@@ -4,7 +4,8 @@ import Ally from './components/Ally.jsx';
 import Klaro from './components/Klaro.jsx';
 import { BrandMark, ThemeToggle } from './components/Brand.jsx';
 import { Tag } from './components/Review.jsx';
-import { counts, numberOf, telHref, kbOf, findAnswer } from './workspace/model.js';
+import { counts, numberOf, telHref, kbOf, findAnswer, setupSteps } from './workspace/model.js';
+import { SetupFlow, SetupChecklist, NewEnquiry, EnquiryDetails, FollowUp, Connections, TimeZoneCard } from './WorkspaceMore.jsx';
 
 const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
@@ -15,7 +16,7 @@ const peopleList = () => Object.values(PEOPLE);
 /* Status vocab: [label, tone]. Tones map to a dot colour. */
 const STATUS = { awaiting: ['Awaiting confirmation', 'amber'], open: ['Open', 'amber'], confirmed: ['Confirmed · follow-up open', 'violet'], closed: ['Closed', 'grey'] };
 const BOOKING = { awaiting: ['Not confirmed', 'amber'], confirmed: ['Confirmed', 'green'], 'n/a': ['No booking', 'grey'] };
-const DELIVERY = { none: ['Not sent', 'grey'], sending: ['Sending', 'violet'], failed: ['Not delivered', 'red'], delivered: ['Delivered', 'green'], told: ['Told on the call', 'grey'] };
+const DELIVERY = { none: ['Not sent', 'grey'], sending: ['Sending', 'violet'], failed: ['Not delivered', 'red'], delivered: ['Delivered', 'green'], sent: ['Sent', 'green'], told: ['Told on the call', 'grey'] };
 const PRIO = { High: 'red', Medium: 'amber', Low: 'grey' };
 
 const Dot = ({ map, k, pre }) => {
@@ -39,7 +40,7 @@ function ReadOnly({ ann, what = 'change this enquiry' }) {
 
 function SampleNote({ ws, live, onSetup, onExamples, role }) {
   if (live) {
-    if (!ws.enquiries.length) return null;
+    if (!ws.enquiries.some((e) => !e.manual)) return null;
     return (
       <div className="a-note" role="note">
         <span className="a-note-ic"><Icon name="info" size="sm" /></span>
@@ -123,7 +124,7 @@ function FirstRun({ ws, role, me, go, onExamples, domain, personal }) {
             <div><b>{ws.klaro} for {ws.biz}</b><span>{ws.url ? 'Learned from ' + ws.url : 'Set up from your details'}</span></div>
           </div>
           <div className="a-chips">{(ws.services || []).slice(0, 4).map((x) => <span key={x}>{x}</span>)}{(ws.services || []).length > 4 && <span>+{ws.services.length - 4} more</span>}</div>
-          <div className="a-latest" role="note"><Icon name="info" size="sm" /><span>Changing what {ws.klaro} says (Klaro Studio) is planned for the next review.</span></div>
+          <button className="a-latest" onClick={() => go('/app/studio')}><Icon name="sparkle" size="sm" /><span>Change what {ws.klaro} knows and says in <b>Klaro Studio</b></span><Icon name="upright" size="sm" /></button>
         </section>
 
         <section className="a-card a-glow">
@@ -139,15 +140,7 @@ function FirstRun({ ws, role, me, go, onExamples, domain, personal }) {
       </div>
 
       <div className="a-two">
-        <section className="a-card">
-          <div className="a-card-top"><h2>How this works</h2></div>
-          <ol className="a-steps">
-            <li className="done"><span>1</span><div><b>{ws.klaro} is saved</b><p>Linked to your work email. This dashboard is yours.</p></div></li>
-            <li><span>2</span><div><b>Connect a phone number</b><p>Forward your number or get a new one, then run a test call.</p></div></li>
-            <li><span>3</span><div><b>{ws.klaro} answers your calls</b><p>Each call lands in Calls & Enquiries with a summary.</p></div></li>
-            <li><span>4</span><div><b>Your team follows up</b><p>Anything {ws.klaro} can’t finish goes to Needs You for a person.</p></div></li>
-          </ol>
-        </section>
+        <SetupChecklist ws={ws} role={role} go={go} />
         <section className="a-card">
           <div className="a-card-top"><h2>Team</h2><span className="a-mute sm">{team.length} {team.length === 1 ? 'person' : 'people'}</span></div>
           <div className="a-sunk">
@@ -198,6 +191,7 @@ function CommandCentre({ ws, role, me, go, openEnq, ann, live, onSetup, onExampl
       </header>
 
       <SampleNote ws={ws} live={live} onSetup={onSetup} onExamples={onExamples} role={role} />
+      {live && <SetupChecklist ws={ws} role={role} go={go} compact />}
 
       <div className="a-bento">
         <section className="a-card a-tonight">
@@ -276,10 +270,10 @@ function CommandCentre({ ws, role, me, go, openEnq, ann, live, onSetup, onExampl
 }
 
 /* ---------- 07 Calls & Enquiries ---------- */
-function Enquiries({ ws, role, filter, setFilter, q, openEnq, ann, live, onSetup, onExamples }) {
+function Enquiries({ ws, role, filter, setFilter, q, openEnq, ann, live, onSetup, onExamples, onNew }) {
   const needle = q.trim().toLowerCase();
   const list = ws.enquiries.filter((e) => {
-    if (needle && !(e.customer + ' ' + e.topic + ' ' + e.phone).toLowerCase().includes(needle)) return false;
+    if (needle && !(e.customer + ' ' + e.topic + ' ' + e.phone + ' ' + (e.email || '')).toLowerCase().includes(needle)) return false;
     if (filter === 'open') return e.status !== 'closed';
     if (filter === 'action') return e.booking === 'awaiting' || e.delivery === 'failed' || (e.status === 'confirmed' && e.delivery === 'none');
     if (filter === 'closed') return e.status === 'closed';
@@ -290,6 +284,7 @@ function Enquiries({ ws, role, filter, setFilter, q, openEnq, ann, live, onSetup
     <div className="a-page">
       <header className="a-head">
         <div><p className="a-eyebrow">Calls & Enquiries</p><h1>Every call, and what happens next</h1></div>
+        {role === 'owner' && onNew && <button className="ab ab-dark" onClick={onNew}><Icon name="plus" size="sm" />New enquiry</button>}
         <Tag kind="demo" show={ann} label="Sample calls" />
       </header>
       <SampleNote ws={ws} live={live} onSetup={onSetup} onExamples={onExamples} role={role} />
@@ -307,7 +302,7 @@ function Enquiries({ ws, role, filter, setFilter, q, openEnq, ann, live, onSetup
           {list.map((e) => (
             <button key={e.id} className={'a-tr' + (e.delivery === 'failed' || e.booking === 'awaiting' ? ' attn' : '')} role="row" onClick={() => openEnq(e.id)}>
               <span role="cell" className="who"><Ally shape={e.ally.shape} tile={e.ally.tile} size={32} radius={16} /><b>{e.customer}</b></span>
-              <span role="cell" className="what">{e.topic}{e.delivery === 'failed' && <em> · email not delivered</em>}</span>
+              <span role="cell" className="what">{e.topic}{e.manual && <em className="src"> · {e.source === 'Phone call taken by the team' ? 'added by team' : (e.source || 'added').toLowerCase()}</em>}{e.delivery === 'failed' && <em> · email not {e.manual ? 'sent' : 'delivered'}</em>}</span>
               <span role="cell"><Dot map={STATUS} k={e.status} /></span>
               <span role="cell" className="own">{e.owner ? <><span className="a-av xs">{initials(PEOPLE[e.owner].name)}</span>{PEOPLE[e.owner].name}</> : <span className="a-mute">Unassigned</span>}</span>
               <span role="cell" className="when">{e.day.slice(0, 3)} · {e.received}</span>
@@ -402,17 +397,18 @@ function Drawer({ ws, e, role, setRole, canPreview, meId, apply, saving, save, s
       <aside className="a-drawer" role="dialog" aria-modal="true" aria-labelledby="dr-t" tabIndex={-1} ref={ref} onClick={(ev) => ev.stopPropagation()}>
         <div className="a-dr-top">
           <Ally shape={e.ally.shape} tile={e.ally.tile} size={52} radius={26} />
-          <div className="a-dr-id"><h2 id="dr-t">{e.customer}</h2><span>{e.phone} · {e.day}, {e.received}</span></div>
+          <div className="a-dr-id"><h2 id="dr-t">{e.customer}</h2><span>{e.phone || e.email || 'No contact details'} · {e.day}, {e.received}</span></div>
           <button className="a-circle" onClick={onClose} aria-label="Close enquiry"><Icon name="close" size="sm" /></button>
         </div>
         <div className="a-dr-status">
           <Dot map={STATUS} k={e.status} />
           {e.booking !== 'n/a' && <Dot map={BOOKING} k={e.booking} pre="Booking" />}
           {(e.booking === 'confirmed' || e.delivery !== 'none') && <Dot map={DELIVERY} k={delivery} pre="Email" />}
+          {e.manual && <span className="ap t-grey"><i />{e.source || 'Added by the team'}</span>}
           <Tag kind={e.delivery === 'failed' ? 'failure' : e.booking === 'awaiting' ? 'pending' : 'live'} show={ann} label="Booking and delivery are separate statuses" />
         </div>
 
-        <div className="a-dr-bar">
+        {!e.manual && <div className="a-dr-bar">
           <div className="a-seg" role="tablist" aria-label="Whose view">
             <button role="tab" aria-selected={tab === 'team'} className={tab === 'team' ? 'on' : ''} onClick={() => setTab('team')}>Team view</button>
             <button role="tab" aria-selected={tab === 'caller'} className={tab === 'caller' ? 'on' : ''} onClick={() => setTab('caller')}>What {fn} heard</button>
@@ -423,9 +419,32 @@ function Drawer({ ws, e, role, setRole, canPreview, meId, apply, saving, save, s
               <button className={role === 'member' ? 'on' : ''} aria-pressed={role === 'member'} onClick={() => setRole('member')}>Member</button>
             </div>
           )}
-        </div>
+        </div>}
 
-        {tab === 'caller' && (
+        {e.manual && (
+          <div className="a-dr-body">
+            <EnquiryDetails e={e} owner={owner} save={save} saving={saving} />
+            <div className="a-card flat">
+              <div className="a-card-top"><h3>Owner</h3></div>
+              {owner ? (
+                <div className="a-select"><select aria-label="Assign to" value={e.owner || ''} disabled={saving} onChange={(ev) => save({ type: 'assign', id: e.id, owner: ev.target.value || null, mins: 1 })}>
+                  <option value="">Unassigned</option>{peopleList().map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select><Icon name="chev" size="sm" /></div>
+              ) : <p className="a-owner">{e.owner && PEOPLE[e.owner] ? PEOPLE[e.owner].name : 'Unassigned'}</p>}
+              {need && <p className="a-fine">In Needs You: {need.reason} · {need.state === 'resolved' ? 'resolved' : 'open'}. <button className="a-link" onClick={() => go('/app/needs-you')}>Open</button></p>}
+            </div>
+            <FollowUp ws={ws} e={e} owner={owner} save={save} saving={saving} me={meId} />
+            {owner && <div className="a-actions">{e.status === 'closed'
+              ? <button className="ab ab-light" disabled={saving} onClick={() => save({ type: 'set-enquiry-status', id: e.id, status: 'open' })}>Reopen enquiry</button>
+              : <button className="ab ab-light" disabled={saving} onClick={() => save({ type: 'set-enquiry-status', id: e.id, status: 'closed' })}><Icon name="check" size="sm" />Mark as done</button>}</div>}
+            <div className="a-card flat">
+              <div className="a-card-top"><h3>Timeline</h3><span className="a-mute sm">{e.timeline.length} entries</span></div>
+              <ol className="a-tl">{e.timeline.map((t, i) => <li key={i}><span className="tm">{t.t}</span><div><b>{t.by}</b><p>{t.text}</p></div></li>)}</ol>
+            </div>
+          </div>
+        )}
+
+        {!e.manual && tab === 'caller' && (
           <div className="a-dr-body">
             <p className="a-fine">{fn} never sees this workspace. This is the call as {fn} heard it, and what was sent afterwards.</p>
             <CallerView e={e} biz={ws.biz} />
@@ -439,7 +458,7 @@ function Drawer({ ws, e, role, setRole, canPreview, meId, apply, saving, save, s
           </div>
         )}
 
-        {tab === 'team' && (
+        {!e.manual && tab === 'team' && (
           <div className="a-dr-body">
             <div className="a-card flat">
               <div className="a-card-top"><h3>Summary</h3>{e.repeat && <span className="ap t-violet"><i />Repeat caller</span>}</div>
@@ -1027,6 +1046,8 @@ function Settings({ ws, me, realRole, role, save, saving, domain, personal, them
         </section>
       </div>
 
+      {live && <TimeZoneCard ws={ws} owner={owner} save={save} saving={saving} />}
+
       <section className="a-card">
         <div className="a-card-top"><h2>Team</h2><span className="a-mute sm">{team.length} {team.length === 1 ? 'person' : 'people'}</span></div>
         <div className="a-sunk">
@@ -1064,10 +1085,13 @@ function Settings({ ws, me, realRole, role, save, saving, domain, personal, them
   );
 }
 
-function NextReview({ which, go, role }) {
-  const info = which === 'number'
-    ? ['06 · Number & Go Live', 'Choose a new number or forward your own', 'The next review covers choosing or forwarding a number, payment and verification, and the requested, configuring, failed and live states. Paying alone won’t mark Klaro as live.']
-    : ['09 · Klaro Studio', 'Change what Klaro knows and says', 'The next review covers business knowledge, greeting, voice, call handling and supported actions, with draft, saved and test states.'];
+function NextReview({ which, go, role, onSetup }) {
+  const info = {
+    number: ['Number & Go Live', 'Get a phone number for Klaro', 'In your own workspace you request a new number or forward the one customers already call. The Klaro Call team sets it up and emails you when it’s ready.'],
+    studio: ['Klaro Studio', 'Teach Klaro your business', 'In your own workspace you edit what Klaro knows, teach it answers to questions it couldn’t handle, and add updates like holiday hours.'],
+    setup: ['Setup', 'Choose where enquiries go', 'In your own workspace you choose who gets enquiry emails, what Klaro asks callers, and how calls reach it.'],
+    connections: ['Connections', 'Number, email and integrations', 'In your own workspace you see what Klaro is connected to, send a test email, and see which integrations are planned.']
+  }[which] || ['Workspace', 'Available in your own workspace', ''];
   return (
     <div className="a-page">
       <div className="a-pair a-next-pair">
@@ -1075,24 +1099,23 @@ function NextReview({ which, go, role }) {
           <p className="a-eyebrow">{info[0]}</p>
           <h1 className="a-next-h">{info[1]}</h1>
           <p className="a-p">{info[2]}</p>
-          {which === 'number' && role === 'member' && <p className="a-fine">Only an authorised owner or admin can set up a number.</p>}
         </div>
         <div className="a-card a-dark">
           <div className="a-next-k"><Klaro mood="thinking" size={110} decorative /></div>
-          <p className="a-dark-p">This screen is planned for the next review. Nothing here is broken; it just isn’t designed yet.</p>
-          <div className="a-actions"><button className="ab ab-white" onClick={() => go('/app')}>Command Centre<Icon name="arrow" size="sm" /></button><button className="ab ab-glass" onClick={() => go('/app/enquiries')}>Calls</button></div>
+          <p className="a-dark-p">This is a sample workspace, so this page has nothing of yours to show. Set up Klaro for your business to use it. It takes about two minutes.</p>
+          <div className="a-actions"><button className="ab ab-white" onClick={onSetup}>Set up mine<Icon name="arrow" size="sm" /></button><button className="ab ab-glass" onClick={() => go('/app/enquiries')}>Back to calls</button></div>
         </div>
       </div>
     </div>
   );
 }
 
-/* ---------- shell ---------- */
-export default function Workspace({ ws, apply, live, review, onExamples, me, realRole, domain, personal, role, setRole, view, enquiryId, filter, teach, go, sim, onHome, onSetup, onSignOut, theme, onToggleTheme, motion, ann }) {
+export default function Workspace({ ws, apply, live, review, onExamples, me, realRole, domain, personal, role, setRole, view, enquiryId, filter, teach, step, go, sim, onHome, onSetup, onSignOut, theme, onToggleTheme, motion, ann }) {
   PEOPLE = ws.people || {};
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const [q, setQ] = useState('');
+  const [newOpen, setNewOpen] = useState(false);
   const searchRef = useRef(null);
   const c = counts(ws);
   const meP = PEOPLE[me] || { id: me, name: 'You', role: realRole, team: '' };
@@ -1114,9 +1137,19 @@ export default function Workspace({ ws, apply, live, review, onExamples, me, rea
     if (role !== 'owner' && !self) { flash('Only owners and admins can change this. Nothing was changed.', 'bad'); return Promise.resolve(); }
     setSaving(true);
     return Promise.resolve(apply({ ...action, actor: me }))
-      .then(() => {
+      .then((res) => {
+        if (action.type === 'send-followup' || action.type === 'test-handover') {
+          const w = res && res.workspace ? res.workspace : null;
+          const en = w && action.id ? w.enquiries.find((x) => x.id === action.id) : null;
+          const lastLog = en && en.deliveryLog[en.deliveryLog.length - 1];
+          const lt = w && w.handover && w.handover.lastTest;
+          const ok = action.type === 'send-followup' ? !!(lastLog && lastLog.ok) : !!(lt && lt.ok);
+          flash(ok ? (action.type === 'send-followup' ? 'Email sent.' : 'Test email sent.') : 'Not sent: ' + ((action.type === 'send-followup' ? lastLog && lastLog.text : lt && lt.reason) || 'the email provider refused it') , ok ? 'ok' : 'bad');
+          if (after && ok) after();
+          return;
+        }
         if (after) after();
-        if (!quiet) flash(action.type.startsWith('kb-') ? (action.type === 'kb-add-qa' ? 'Taught. ' + ws.klaro + ' will use this answer from now on.' : 'Saved. ' + ws.klaro + ' uses this on the next call.') : action.type === 'update-profile' ? 'Profile saved.' : action.type === 'assign' ? 'Assigned. Shown in Needs You and on the enquiry.' : action.type === 'confirm' ? 'Outcome saved. Needs You and the Command Centre are updated.' : action.type === 'attempt' ? 'Attempt saved. The item stays open.' : action.type === 'resolve' ? 'Resolved. The enquiry timeline has a new entry.' : action.type === 'reopen' ? 'Reopened. It’s back in Needs You.' : 'Saved.', 'ok');
+        if (!quiet) flash(action.type === 'add-enquiry' ? 'Enquiry added.' : action.type === 'edit-enquiry' ? 'Changes saved.' : action.type === 'set-enquiry-status' ? (action.status === 'closed' ? 'Marked as done.' : 'Reopened.') : action.type === 'set-tz' ? 'Time zone saved.' : action.type === 'set-business-number' ? 'Business number saved.' : action.type.startsWith('kb-') ? (action.type === 'kb-add-qa' ? 'Taught. ' + ws.klaro + ' will use this answer from now on.' : 'Saved. ' + ws.klaro + ' uses this on the next call.') : action.type === 'update-profile' ? 'Profile saved.' : action.type === 'assign' ? 'Assigned. Shown in Needs You and on the enquiry.' : action.type === 'confirm' ? 'Outcome saved. Needs You and the Command Centre are updated.' : action.type === 'attempt' ? 'Attempt saved. The item stays open.' : action.type === 'resolve' ? 'Resolved. The enquiry timeline has a new entry.' : action.type === 'reopen' ? 'Reopened. It’s back in Needs You.' : 'Saved.', 'ok');
       })
       .catch((err) => flash((err && err.message) || 'Couldn’t save. Nothing changed. Try again.', 'bad'))
       .finally(() => setSaving(false));
@@ -1129,10 +1162,12 @@ export default function Workspace({ ws, apply, live, review, onExamples, me, rea
     ['enquiries', '/app/enquiries', 'Calls & Enquiries', 'phone', c.openEnq],
     ['needs', '/app/needs-you', 'Needs You', 'bell', c.needsOpen],
     ['number', '/app/number', 'Number & Go Live', 'sim', null, !live],
+    ['connections', '/app/connections', 'Connections', 'plug', null, !live],
     ['studio', '/app/studio', 'Klaro Studio', 'sparkle', null, !live],
     ['settings', '/app/settings', 'Settings', 'cog']
   ];
-  const title = { home: 'Overview', enquiries: 'Calls & Enquiries', needs: 'Needs You', number: 'Number & Go Live', studio: 'Klaro Studio', settings: 'Settings' }[view];
+  const title = { home: 'Overview', enquiries: 'Calls & Enquiries', needs: 'Needs You', number: 'Number & Go Live', studio: 'Klaro Studio', settings: 'Settings', setup: 'Setup', connections: 'Connections' }[view];
+  useEffect(() => { document.title = title + ' · ' + ws.biz + ' · Klaro Call'; }, [title, ws.biz]);
   const words = String(ws.biz || '').split(' ');
   const half = Math.ceil(words.length / 2);
 
@@ -1163,7 +1198,7 @@ export default function Workspace({ ws, apply, live, review, onExamples, me, rea
               <button key={n[0]} className={'adm-nav-i' + (view === n[0] ? ' on' : '') + (n[5] ? ' later' : '')} aria-current={view === n[0] ? 'page' : undefined} onClick={() => go(n[1])}>
                 <Icon name={n[3]} size="sm" /><span>{n[2]}</span>
                 {n[4] ? <em>{n[4]}</em> : null}
-                {n[5] && <i>Next review</i>}
+                {n[5] && <i>Yours</i>}
               </button>
             ))}
           </nav>
@@ -1198,6 +1233,7 @@ export default function Workspace({ ws, apply, live, review, onExamples, me, rea
                   <button className={role === 'member' ? 'on' : ''} aria-pressed={role === 'member'} onClick={() => setRole('member')}>{live ? 'Preview as member' : 'Member'}</button>
                 </div>
               ) : <span className={'ap ' + (realRole === 'owner' ? 't-violet' : 't-grey')}><i />{realRole === 'owner' ? 'Owner/admin' : 'Member · view only'}</span>}
+              {role === 'owner' && <button className="ab ab-dark a-new" onClick={() => setNewOpen(true)}><Icon name="plus" size="sm" /><span>New enquiry</span></button>}
               <button className="a-circle" onClick={() => go('/app/needs-you')} aria-label={'Needs You, ' + c.needsOpen + ' open'}><Icon name="bell" size="sm" />{c.needsOpen > 0 && <b className="badge">{c.needsOpen}</b>}</button>
               {onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} className="a-theme" />}
             </div>
@@ -1205,15 +1241,18 @@ export default function Workspace({ ws, apply, live, review, onExamples, me, rea
 
           <main className="adm-content" id="main-content">
             {view === 'home' && <CommandCentre ws={ws} role={role} me={meP} go={go} openEnq={openEnq} ann={ann} live={live} onSetup={onSetup} onExamples={examples} domain={domain} personal={personal} />}
-            {view === 'enquiries' && <Enquiries ws={ws} role={role} filter={filter} q={q} setFilter={(f) => go('/app/enquiries' + (f === 'all' ? '' : '?f=' + f))} openEnq={openEnq} ann={ann} live={live} onSetup={onSetup} onExamples={examples} />}
+            {view === 'enquiries' && <Enquiries ws={ws} role={role} filter={filter} q={q} setFilter={(f) => go('/app/enquiries' + (f === 'all' ? '' : '?f=' + f))} openEnq={openEnq} ann={ann} live={live} onSetup={onSetup} onExamples={examples} onNew={() => setNewOpen(true)} />}
+            {view === 'setup' && (live ? <SetupFlow ws={ws} role={role} save={save} saving={saving} go={go} step={step} me={me} /> : <NextReview which="setup" go={go} role={role} onSetup={onSetup} />)}
+            {view === 'connections' && (live ? <Connections ws={ws} role={role} save={save} saving={saving} go={go} /> : <NextReview which="connections" go={go} role={role} onSetup={onSetup} />)}
             {view === 'needs' && <NeedsYou ws={ws} role={role} save={save} saving={saving} openEnq={openEnq} ann={ann} go={go} live={live} />}
-            {view === 'number' && (live ? <NumberPage ws={ws} role={role} save={save} saving={saving} /> : <NextReview which={view} go={go} role={role} />)}
-            {view === 'studio' && (live ? <KlaroStudio ws={ws} role={role} save={save} saving={saving} teach={teach} go={go} /> : <NextReview which={view} go={go} role={role} />)}
+            {view === 'number' && (live ? <NumberPage ws={ws} role={role} save={save} saving={saving} /> : <NextReview which={view} go={go} role={role} onSetup={onSetup} />)}
+            {view === 'studio' && (live ? <KlaroStudio ws={ws} role={role} save={save} saving={saving} teach={teach} go={go} /> : <NextReview which={view} go={go} role={role} onSetup={onSetup} />)}
             {view === 'settings' && <Settings ws={ws} me={me} realRole={realRole} role={role} save={save} saving={saving} domain={domain} personal={personal} theme={theme} onToggleTheme={onToggleTheme} onSignOut={onSignOut} live={live} />}
           </main>
         </div>
       </div>
 
+      {newOpen && <NewEnquiry ws={ws} save={save} saving={saving} onClose={() => setNewOpen(false)} people={peopleList()} me={me} />}
       {e && <Drawer key={e.id} ws={ws} e={e} role={role} setRole={setRole} canPreview={canPreview} meId={me} apply={apply} saving={saving} save={save} sim={sim} onClose={closeEnq} go={go} ann={ann} live={live} />}
       {toast && <div className={'a-toast' + (toast.kind === 'bad' ? ' bad' : '')} role={toast.kind === 'bad' ? 'alert' : 'status'}><Icon name={toast.kind === 'bad' ? 'alert' : 'check'} size="sm" />{toast.t}</div>}
     </div>

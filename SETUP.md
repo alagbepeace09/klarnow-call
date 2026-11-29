@@ -47,3 +47,21 @@ LOCAL_DEV=1 npm run dev
 ```
 
 Uses an in-memory database and shows the code on screen and in the terminal instead of emailing it.
+
+## Emails Klaro Call sends
+
+All go through Resend (see step 2). Until a domain is verified, Resend only delivers to the Resend account's own email; anything else shows as "Not sent" with the reason.
+
+- **Sign-in codes** to anyone signing in.
+- **Number requested**: to everyone in `OPS_EMAILS` when a business asks for a number.
+- **Number ready / live**: to the workspace owners when the team assigns a number or marks it live on /ops.
+- **New enquiry**: to the workspace's enquiry email list when a teammate adds an enquiry by hand (set in Setup or Connections).
+- **Follow-ups**: written and sent by an owner from an enquiry, from "<Business> via Klaro Call", with replies going to the owner.
+- **Contact page** messages: to `CONTACT_EMAIL` (or `OPS_EMAILS`).
+
+Optional: set `SITE_URL` (e.g. `https://klarnow-call.vercel.app`) so links in emails point at the right domain.
+
+## Pages
+
+- `/demo` opens the sample workspace without signing in (for sales calls).
+- `/auth/continue?email=…` is the client-portal hand-off: signed-in people go straight to their workspace; others sign in with their email prefilled. It doesn't accept a portal token yet; that needs the portal team's API.

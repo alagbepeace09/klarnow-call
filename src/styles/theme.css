@@ -5,7 +5,7 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --font: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Instrument Sans Variable', 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --bg: #ffffff;
@@ -64,8 +64,8 @@
   --line-2: #2d2d38;
   --line-3: rgba(255, 255, 255, 0.075);
 
-  --accent: #8b66ff;
-  --accent-hover: #9d7dff;
+  --accent: #7346ff;
+  --accent-hover: #6236f0;
   --accent-ink: #b8a1ff;
   --accent-soft: rgba(139, 102, 255, 0.18);
   --on-accent: #ffffff;

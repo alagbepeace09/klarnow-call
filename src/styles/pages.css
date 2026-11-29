@@ -13,7 +13,7 @@
 
 .pg-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-top: 2vh; }
 .pg-state h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; letter-spacing: -.03em; margin: 0; font-weight: 600; }
-.pg-code { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--violet); margin: 8px 0 0; }
+.pg-code { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--violet-ink); margin: 8px 0 0; }
 .pg-lede { font-size: 17px; line-height: 1.6; color: var(--muted); margin: 0; max-width: 56ch; }
 .pg-lede code, .pg-doc code, .pg-table code { font-family: var(--mono); font-size: .88em; background: var(--bg-2); border: 1px solid var(--line-3); padding: 2px 6px; border-radius: 6px; color: var(--ink); word-break: break-all; }
 .pg-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }

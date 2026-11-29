@@ -20,12 +20,12 @@ async function post(url, body) {
 }
 
 /** 04 Email + code. Sends a real code by email; keeps the draft from 02/03 through verification. */
-export default function Verify({ mode: flow = 'save', draft, review, note, onHome, onBack, onSetup, onDone, onPreviewDone, theme, onToggleTheme, motion, ann }) {
+export default function Verify({ mode: flow = 'save', draft, review, note, initialEmail, onHome, onBack, onSetup, onDone, onPreviewDone, theme, onToggleTheme, motion, ann }) {
   const signin = flow === 'signin';
   const [step, setStep] = useState('email'); // email | sending | code | checking | expired | done
   const [mode, setMode] = useState('live'); // live | preview (only when email sign-in isn't switched on)
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail || '');
   const [emailErr, setEmailErr] = useState('');
   const [notReady, setNotReady] = useState('');
   const [noWs, setNoWs] = useState('');

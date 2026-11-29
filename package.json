@@ -1,5 +1,5 @@
 {
-  "name": "klarnow-call",
+  "name": "klaro-call",
   "private": true,
   "version": "1.1.0",
   "type": "module",
@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

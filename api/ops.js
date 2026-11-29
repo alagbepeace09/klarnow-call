@@ -3,6 +3,7 @@ import { readBody, send, methodNotAllowed } from './_lib/http.js';
 import { get, set, storeReady } from './_lib/store.js';
 import { cookies } from './_lib/http.js';
 import { isOps } from './_lib/auth.js';
+import { sendMail, numberReadyEmail } from './_lib/mail.js';
 
 async function opsUser(req) {
   const token = cookies(req).kc_session;
@@ -46,5 +47,12 @@ export default async function handler(req, res) {
     ws.state.number = { ...cur, status: cur.kind ? 'requested' : 'none', value: '', assignedAt: null, liveAt: null };
   } else return send(res, 400, { error: 'bad_action' });
   await set('ws:' + ws.id, ws);
-  return send(res, 200, { ok: true, workspace: summary(ws) });
+  let emailed = null;
+  if (action === 'assign' || action === 'live') {
+    const owners = Object.values(ws.state.people).filter((p) => p.role === 'owner').map((p) => p.email).filter(Boolean);
+    const m = numberReadyEmail(ws.state, action === 'live');
+    const r = await sendMail({ to: owners, subject: m.subject, html: m.html, text: m.text }).catch(() => ({ ok: false, reason: 'error' }));
+    emailed = r.ok ? 'Emailed ' + owners.join(', ') + '.' : 'Saved, but the email to the owner wasn’t sent: ' + r.reason + '.';
+  }
+  return send(res, 200, { ok: true, workspace: summary(ws), emailed });
 }

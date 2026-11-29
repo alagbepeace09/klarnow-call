@@ -16,6 +16,18 @@ const at = (d, days, h, m) => { const x = new Date(d.getTime()); x.setDate(x.get
 const slot = (d) => DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + hhmm(d);
 const first = (n) => String(n || '').split(' ')[0];
 
+/** The current wall-clock time in a time zone, as a plain Date (read with getHours etc.). */
+export function wallClock(tz) {
+  const d = new Date();
+  try {
+    const p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).forEach((x) => { p[x.type] = x.value; });
+    return new Date(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, 0);
+  } catch (e) { return d; }
+}
+export const isoOf = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':00';
+/** Refresh the date labels to "now" in the workspace's time zone (display only). */
+export const withNow = (s) => { if (!s) return s; const d = wallClock(s.tz); return { ...s, today: dayLabel(d), todayLong: longLabel(d), clock: d.getHours() * 60 + d.getMinutes() }; };
+
 export function nameFromEmail(email) {
   const local = String(email || '').split('@')[0].replace(/[0-9]+/g, ' ');
   const parts = local.split(/[._\-+ ]+/).filter((w) => w.length > 1).slice(0, 2);
@@ -226,14 +238,53 @@ const addTl = (e, t, by, text) => ({ ...e, timeline: e.timeline.concat([{ t, by,
 const personName = (s, id) => (s.people && s.people[id] ? s.people[id].name : 'Someone');
 
 /** Which actions change the record (owner/admin only). */
-export const WRITE_ACTIONS = ['assign', 'attempt', 'confirm', 'send-result', 'told', 'resolve', 'reopen', 'request-number', 'cancel-number', 'kb-set', 'kb-add-qa', 'kb-del-qa', 'kb-add-update', 'kb-del-update', 'kb-source', 'rename-biz', 'set-member-role', 'remove-member', 'allow-member'];
+export const WRITE_ACTIONS = ['set-handover', 'set-business-number', 'finish-setup', 'set-tz', 'add-enquiry', 'edit-enquiry', 'set-enquiry-status', 'send-followup', 'test-handover', 'assign', 'attempt', 'confirm', 'send-result', 'told', 'resolve', 'reopen', 'request-number', 'cancel-number', 'kb-set', 'kb-add-qa', 'kb-del-qa', 'kb-add-update', 'kb-del-update', 'kb-source', 'rename-biz', 'set-member-role', 'remove-member', 'allow-member'];
 /** Changes anyone signed in can make, to their own profile only. */
 export const SELF_ACTIONS = ['update-profile'];
 
 export const telHref = (n) => 'tel:' + String(n || '').replace(/[^\d+]/g, '');
 export const numberOf = (s) => (s && s.number && typeof s.number === 'object' ? s.number : { status: 'none' });
 
-export function reducer(s, a) {
+/** What Klaro asks every caller, by kind of business (owners can change it in setup). */
+export const DEFAULT_QUESTIONS = {
+  restaurant: ['Name', 'Date and time', 'Number of guests', 'Best phone number'],
+  plumbing: ['Name', 'Address or postcode', 'What the problem is', 'How urgent it is', 'Best phone number'],
+  dental: ['Name', 'New or existing patient', 'Reason for the visit', 'Preferred day and time', 'Best phone number'],
+  salon: ['Name', 'Service wanted', 'Preferred day and time', 'Best phone number'],
+  general: ['Name', 'What they need', 'Best time to call back', 'Best phone number']
+};
+/** Where enquiries go and what Klaro asks. Older workspaces don't have it yet. */
+export function handoverOf(s) {
+  const h = (s && s.handover) || {};
+  const ownerEmail = s && s.people && s.owner && s.people[s.owner] ? s.people[s.owner].email : '';
+  return {
+    emails: Array.isArray(h.emails) && h.emails.length ? h.emails : (ownerEmail ? [ownerEmail] : []),
+    questions: Array.isArray(h.questions) && h.questions.length ? h.questions : (DEFAULT_QUESTIONS[(s && s.kind) || 'general'] || DEFAULT_QUESTIONS.general),
+    set: !!h.set,
+    lastTest: h.lastTest || null
+  };
+}
+export const TIMEZONES = [['Europe/London', 'London (UK)'], ['Europe/Dublin', 'Dublin (Ireland)'], ['Africa/Lagos', 'Lagos (Nigeria)'], ['Africa/Accra', 'Accra (Ghana)'], ['America/New_York', 'New York (US Eastern)'], ['America/Chicago', 'Chicago (US Central)'], ['America/Los_Angeles', 'Los Angeles (US Pacific)']];
+const cleanEmails = (list) => (Array.isArray(list) ? list : []).map((x) => String(x || '').trim().toLowerCase()).filter((x) => /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(x)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 5);
+const cleanList = (list, n, len) => (Array.isArray(list) ? list : []).map((x) => String(x || '').trim().slice(0, len)).filter(Boolean).slice(0, n);
+const SOURCES = ['Phone call taken by the team', 'Walk-in', 'Email', 'Message or social media', 'Other'];
+
+/** Checklist shown until the workspace is fully set up. Computed from real state only. */
+export function setupSteps(s) {
+  const h = handoverOf(s); const n = numberOf(s); const kb = kbOf(s);
+  return [
+    { id: 'saved', label: 'Receptionist saved', done: true, to: '/app/studio' },
+    { id: 'handover', label: 'Choose where enquiries go', done: h.set, to: '/app/setup' },
+    { id: 'business', label: 'Add your business phone number', done: !!s.businessNumber, to: '/app/setup?step=2' },
+    { id: 'number', label: 'Request a Klaro number', done: n.status !== 'none', to: '/app/number' },
+    { id: 'teach', label: 'Teach ' + (s.klaro || 'Klaro') + ' one answer or update', done: !!((kb.qa || []).length || (kb.updates || []).length), to: '/app/studio' },
+    { id: 'live', label: 'Go live', done: n.status === 'live', to: '/app/number' }
+  ];
+}
+
+export function reducer(s0, a) {
+  let s = s0;
+  if (a.nowIso && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(a.nowIso)) { const d = new Date(String(a.nowIso).slice(0, 16) + ':00'); if (!isNaN(d.getTime())) s = { ...s, today: dayLabel(d), todayLong: longLabel(d) }; }
   const minsNow = a.now && /^\d\d:\d\d$/.test(a.now) ? parseInt(a.now.slice(0, 2), 10) * 60 + parseInt(a.now.slice(3), 10) : s.clock + (a.mins || 2);
   const now = fmt(minsNow);
   const clock = minsNow;
@@ -298,6 +349,63 @@ export function reducer(s, a) {
       return { ...s, people, removed: (s.removed || []).concat([a.id]) };
     }
     case 'replace': return a.state;
+    case 'set-handover': {
+      const emails = cleanEmails(a.emails);
+      const questions = cleanList(a.questions, 10, 80);
+      if (!emails.length) return s;
+      return { ...s, handover: { ...handoverOf(s), emails, questions: questions.length ? questions : handoverOf(s).questions, set: true } };
+    }
+    case 'set-business-number': return { ...s, businessNumber: String(a.number || '').replace(/[^\d+ ()-]/g, '').trim().slice(0, 24) };
+    case 'finish-setup': return { ...s, setupDone: true };
+    case 'set-tz': return TIMEZONES.some((z) => z[0] === a.tz) ? { ...s, tz: a.tz } : s;
+    case 'handover-test-result': return { ...s, handover: { ...handoverOf(s), lastTest: { ok: !!a.ok, at: (s.today || '') + ' ' + now, to: cleanEmails(a.to), reason: String(a.reason || '').slice(0, 200) } } };
+    case 'add-enquiry': {
+      const customer = String(a.customer || '').trim().slice(0, 80);
+      const topic = String(a.topic || '').trim().slice(0, 120);
+      if (!customer || !topic) return s;
+      const e = {
+        id: kid('e'), manual: true, source: SOURCES.includes(a.source) ? a.source : SOURCES[0],
+        customer, phone: String(a.phone || '').trim().slice(0, 30), email: cleanEmails([a.email])[0] || '',
+        ally: { shape: 'circle', tile: 'lilac' }, day: s.today, received: now, topic,
+        request: null, status: 'open', owner: s.people[a.owner] ? a.owner : null, booking: 'n/a', confirmed: null,
+        delivery: 'none', deliveryLog: [], attempts: 0,
+        summary: String(a.summary || '').trim().slice(0, 600) || topic + '.', attempted: 'Added by ' + who + '. Not a call ' + (s.klaro || 'Klaro') + ' answered.',
+        next: String(a.next || '').trim().slice(0, 200) || null, repeat: null, transcript: null, needs: null,
+        timeline: [{ t: now, by: who, text: 'Added this enquiry (' + (SOURCES.includes(a.source) ? a.source : SOURCES[0]).toLowerCase() + ').' }]
+      };
+      let needs = s.needs;
+      if (a.needsYou) {
+        const n = { id: kid('n'), enquiry: e.id, reason: topic, priority: ['High', 'Medium', 'Low'].includes(a.priority) ? a.priority : 'Medium', owner: e.owner, next: e.next || 'Follow up with ' + first(customer) + '.', state: 'open', opened: now, resolution: null };
+        e.needs = n.id; e.timeline.push({ t: now, by: who, text: 'Added to Needs You: ' + topic + '.' });
+        needs = [n].concat(s.needs);
+      }
+      return { ...s, clock, enquiries: [e].concat(s.enquiries), needs };
+    }
+    case 'edit-enquiry': {
+      const cur = s.enquiries.find((x) => x.id === a.id);
+      if (!cur) return s;
+      const ch = {};
+      if (a.customer != null && String(a.customer).trim()) ch.customer = String(a.customer).trim().slice(0, 80);
+      if (a.phone != null) ch.phone = String(a.phone).trim().slice(0, 30);
+      if (a.email != null) ch.email = cleanEmails([a.email])[0] || '';
+      if (a.topic != null && String(a.topic).trim()) ch.topic = String(a.topic).trim().slice(0, 120);
+      if (a.summary != null && String(a.summary).trim()) ch.summary = String(a.summary).trim().slice(0, 600);
+      if (a.next != null) ch.next = String(a.next).trim().slice(0, 200) || null;
+      const what = Object.keys(ch).filter((k) => ch[k] !== cur[k]);
+      if (!what.length) return s;
+      const label = { customer: 'name', phone: 'phone', email: 'email', topic: 'enquiry', summary: 'summary', next: 'next step' };
+      return { ...s, clock, enquiries: upd(s.enquiries, a.id, (e) => addTl({ ...e, ...ch }, now, who, 'Edited ' + what.map((k) => label[k]).join(', ') + '.')) };
+    }
+    case 'set-enquiry-status': {
+      const st = a.status === 'closed' ? 'closed' : 'open';
+      return { ...s, clock, enquiries: upd(s.enquiries, a.id, (e) => addTl({ ...e, status: st, next: st === 'closed' ? null : e.next }, now, who, st === 'closed' ? 'Closed the enquiry.' : 'Reopened the enquiry.')) };
+    }
+    case 'followup-result': {
+      return { ...s, clock, enquiries: upd(s.enquiries, a.id, (e) => {
+        const entry = { t: now, ok: !!a.ok, channel: 'email', to: a.to, subject: String(a.subject || '').slice(0, 160), body: String(a.body || '').slice(0, 2000), by: who, text: a.ok ? 'Follow-up email sent to ' + a.to + ' (accepted by the email provider).' : 'Follow-up email to ' + a.to + ' not sent: ' + (a.reason || 'the email provider refused it') + '.' };
+        return addTl({ ...e, delivery: a.ok ? 'sent' : 'failed', deliveryLog: e.deliveryLog.concat([entry]) }, now, a.ok ? who : 'System', entry.text);
+      }) };
+    }
     case 'assign': {
       const p = a.owner && s.people[a.owner];
       const name = p ? p.name + (p.team ? ' (' + p.team + ')' : '') : 'nobody';
@@ -369,6 +477,6 @@ export function counts(s) {
   const openEnq = s.enquiries.filter((e) => e.status === 'awaiting' || e.status === 'open' || e.status === 'confirmed').length;
   const needsOpen = s.needs.filter((n) => n.state === 'open' || n.state === 'reopened').length;
   const actions = s.enquiries.filter((e) => e.booking === 'awaiting' || e.delivery === 'failed' || (e.status === 'confirmed' && e.delivery === 'none')).length;
-  const callsToday = s.enquiries.filter((e) => e.day === s.today).length;
+  const callsToday = s.enquiries.filter((e) => e.day === s.today && !e.manual).length;
   return { openEnq, needsOpen, actions, callsToday };
 }

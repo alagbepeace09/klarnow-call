@@ -8,7 +8,7 @@ import { NotFound, LegalPage, Contact, ErrorBoundary } from './Pages.jsx';
 import Klaro from './components/Klaro.jsx';
 import { useTheme } from './components/Brand.jsx';
 import { ReviewPanel, AnnotationDock } from './components/Review.jsx';
-import { initialWorkspace, reducer, hhmm } from './workspace/model.js';
+import { initialWorkspace, reducer, hhmm, wallClock, isoOf, withNow } from './workspace/model.js';
 
 const store = {
   get(k, d) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -18,7 +18,6 @@ const local = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } }
 };
-const localIso = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00'; };
 
 function readRoute() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -32,10 +31,13 @@ function readRoute() {
   if (path === '/save') return { view: 'save', key };
   if (path === '/signin') return { view: 'signin', key, next: p.get('next') || '' };
   if (path === '/ops') return { view: 'ops', key };
+  if (path === '/auth/continue') return { view: 'handoff', key, email: p.get('email') || '' };
+  if (path === '/demo') return { view: 'app', ws: 'home', demo: true, enquiry: '', filter: 'all', teach: '', key: 'app' };
   if (path.startsWith('/app')) {
     const sub = path.split('/')[2] || '';
-    const ws = { '': 'home', enquiries: 'enquiries', 'needs-you': 'needs', number: 'number', studio: 'studio', settings: 'settings' }[sub] || 'home';
-    return { view: 'app', ws, enquiry: p.get('e') || '', filter: p.get('f') || 'all', teach: p.get('teach') || '', key: 'app' };
+    const ws = { '': 'home', enquiries: 'enquiries', 'needs-you': 'needs', number: 'number', studio: 'studio', settings: 'settings', setup: 'setup', connections: 'connections' }[sub];
+    if (!ws) return { view: 'notfound', key };
+    return { view: 'app', ws, enquiry: p.get('e') || '', filter: p.get('f') || 'all', teach: p.get('teach') || '', step: p.get('step') || '', key: 'app' };
   }
   if (['/privacy', '/terms', '/cookies'].includes(path)) return { view: 'legal', doc: path.slice(1), key };
   if (path === '/contact') return { view: 'contact', key };
@@ -43,7 +45,8 @@ function readRoute() {
   return { view: 'notfound', key };
 }
 
-const SCREEN = { home: '05', enquiries: '07', needs: '08', number: '06', studio: '09', settings: '05' };
+const SCREEN = { home: '05', enquiries: '07', needs: '08', number: '06', studio: '09', settings: '05', setup: '04', connections: '06' };
+const TITLES = { landing: 'Klaro Call: a receptionist for the calls you can\'t pick up', flow: 'Set up your receptionist · Klaro Call', save: 'Save your receptionist · Klaro Call', signin: 'Sign in · Klaro Call', ops: 'Phone numbers · Klaro Call team', handoff: 'Continue to Klaro Call' };
 
 export default function App() {
   const [route, setRoute] = useState(readRoute);
@@ -62,6 +65,12 @@ export default function App() {
     if (m) local.set('kc-review', m);
     return local.get('kc-review', '0') === '1';
   });
+  const [demo, setDemo] = useState(() => store.get('kc-demo', false));
+  useEffect(() => { if (route.demo && !demo) { setDemo(true); store.set('kc-demo', true); } }, [route.demo]);
+  const leaveDemo = () => { setDemo(false); store.set('kc-demo', false); go('/', { fresh: true }); };
+  useEffect(() => { if (TITLES[route.view]) document.title = TITLES[route.view]; }, [route.view, route.key]);
+  // Coming from the client portal: signed-in people go straight in.
+  useEffect(() => { if (route.view === 'handoff' && checked && session) go('/app', { fresh: true }); }, [route.view, checked, !!session]);
   const sessionRef = useRef(null);
   sessionRef.current = session;
 
@@ -101,7 +110,7 @@ export default function App() {
   const start = (url, manual) => go('/start' + (manual || !url ? '' : '?site=' + encodeURIComponent(url.trim())), { fresh: true });
   const home = () => go('/', { fresh: true });
   const onSave = (d) => { setDraft(d); store.set('kc-draft', d); go('/save'); };
-  const onVerified = (r) => { if (r.opsOnly) { go('/ops', { fresh: true }); return; } setSession({ signedIn: true, me: r.me, workspace: r.workspace, personal: r.personal, domain: r.domain }); setRole(r.me.role); go(route.next === 'ops' ? '/ops' : '/app', { fresh: true }); };
+  const onVerified = (r) => { if (r.opsOnly) { go('/ops', { fresh: true }); return; } setSession({ signedIn: true, me: r.me, workspace: r.workspace, personal: r.personal, domain: r.domain }); setRole(r.me.role); go(route.next === 'ops' ? '/ops' : r.created && r.me.role === 'owner' ? '/app/setup' : '/app', { fresh: true }); };
   const exampleCalls = (on) => applyLive({ type: on ? 'load-examples' : 'clear-examples' });
   const onPreviewDone = () => { setRole('owner'); go('/app'); };
   const signOut = () => fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).finally(() => { setSession(null); go('/', { fresh: true }); });
@@ -110,7 +119,8 @@ export default function App() {
   const applyLive = async (action) => {
     let r;
     try {
-      r = await fetch('/api/workspace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ action: { ...action, now: hhmm(new Date()), nowIso: localIso() } }) });
+      const wc = wallClock(sessionRef.current && sessionRef.current.workspace && sessionRef.current.workspace.tz);
+      r = await fetch('/api/workspace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ action: { ...action, now: hhmm(wc), nowIso: isoOf(wc) } }) });
     } catch (e) { throw new Error('Couldn’t reach the server. Nothing changed. Try again.'); }
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) { setSession(null); throw new Error('Your session ended. Sign in again.'); }
@@ -140,17 +150,18 @@ export default function App() {
     page = <Verify key={route.key} draft={draft} review={review} onSetup={home} onHome={home} onBack={() => go(draft ? '/start?state=restore' : '/start', { fresh: true })} onDone={onVerified} onPreviewDone={onPreviewDone} {...common} />;
   } else if (route.view === 'ops') {
     page = <Ops key={route.key} onHome={home} onSignIn={() => go('/signin?next=ops')} theme={theme} onToggleTheme={toggleTheme} />;
-  } else if (route.view === 'signin' || (route.view === 'app' && checked && !session && !review)) {
-    page = <Verify key={route.key} mode="signin" review={review} note={route.view === 'app' ? 'Sign in to open your workspace.' : null} onSetup={home} onHome={home} onBack={home} onDone={onVerified} onPreviewDone={onPreviewDone} {...common} />;
+  } else if (route.view === 'signin' || route.view === 'handoff' || (route.view === 'app' && checked && !session && !review && !demo && !route.demo)) {
+    page = route.view === 'handoff' && !checked ? <div className="kc adm adm-loading" aria-busy="true" role="status"><Klaro mood="working" size={84} decorative /><p>Opening Klaro Call…</p></div>
+      : <Verify key={route.key} mode="signin" review={review} initialEmail={route.email} note={route.view === 'app' ? 'Sign in to open your workspace.' : route.view === 'handoff' ? 'Coming from your client portal? Use the same work email you use there.' : null} onSetup={home} onHome={home} onBack={home} onDone={onVerified} onPreviewDone={onPreviewDone} {...common} />;
   } else if (route.view === 'app') {
     if (!checked) page = <div className="kc adm adm-loading" aria-busy="true" role="status"><Klaro mood="working" size={84} decorative /><p>Opening your workspace…</p></div>;
     else if (session) {
       const effective = session.me.role === 'owner' ? role : 'member';
-      page = <Workspace ws={session.workspace} apply={applyLive} live review={review} onExamples={exampleCalls} me={session.me.email} realRole={session.me.role} domain={session.domain} personal={session.personal}
-        role={effective} setRole={setRole} view={route.ws} enquiryId={route.enquiry} filter={route.filter} teach={route.teach} go={go} sim={review ? sim : { ...sim, email: 'ok' }} onHome={home} onSetup={() => start('', true)} onSignOut={signOut} {...common} />;
+      page = <Workspace ws={withNow(session.workspace)} apply={applyLive} live review={review} onExamples={exampleCalls} me={session.me.email} realRole={session.me.role} domain={session.domain} personal={session.personal}
+        role={effective} setRole={setRole} view={route.ws} enquiryId={route.enquiry} filter={route.filter} teach={route.teach} step={route.step} go={go} sim={review ? sim : { ...sim, email: 'ok' }} onHome={home} onSetup={() => start('', true)} onSignOut={signOut} {...common} />;
     } else {
       page = <Workspace ws={sample} apply={applySample} live={false} review={review} me={role === 'member' ? 'tolu' : 'dami'} realRole={role}
-        role={role} setRole={setRole} view={route.ws} enquiryId={route.enquiry} filter={route.filter} teach={route.teach} go={go} sim={sim} onHome={home} onSetup={() => go('/', { fresh: true })} onSignOut={home} {...common} />;
+        role={role} setRole={setRole} view={route.ws} enquiryId={route.enquiry} filter={route.filter} teach={route.teach} step={route.step} go={go} sim={sim} onHome={demo ? leaveDemo : home} onSetup={() => (demo ? leaveDemo() : go('/', { fresh: true }))} onSignOut={demo ? leaveDemo : home} {...common} />;
     }
   } else if (route.view === 'legal' || route.view === 'contact' || route.view === 'notfound') {
     const pp = { key: route.key, go, signedIn: !!session, theme, onToggleTheme: toggleTheme };

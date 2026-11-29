@@ -44,7 +44,9 @@ const P = {
   upright: 'M7 17L17 7M9 7h8v8',
   dots: 'M6 12h.01M12 12h.01M18 12h.01',
   filter: 'M4 6h16M7 12h10M10 18h4',
-  mail: 'M4 6h16v12H4zM4 7l8 6 8-6'
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
+  pen: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'
 };
 
 export default function Icon({ name, size, className = '', style, strokeWidth }) {

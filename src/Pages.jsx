@@ -112,7 +112,6 @@ const LEGAL = {
         '**Vercel** hosts the website and app.',
         '**Upstash** stores workspaces, sessions and sign-in codes.',
         '**Resend** sends sign-in codes and contact messages by email.',
-        '**Google Fonts** serves the typefaces, so your browser contacts Google when a page loads.',
         'We don’t sell your data or use it for advertising.'
       ]],
       ['How long we keep it', [

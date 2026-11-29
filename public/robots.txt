@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /ops
+Disallow: /api/
+Disallow: /save
+Disallow: /signin
+Disallow: /auth/
+
+Sitemap: https://klarnow-call.vercel.app/sitemap.xml
