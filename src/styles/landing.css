@@ -524,3 +524,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; }
   .pf-timer { display: none; }
   .pf-track { transition: none; }
 }
+
+/* Animated Klaro (transparent WebM) */
+.hk-figure .hk-video { width: 92%; height: auto; display: block; user-select: none; pointer-events: none; filter: drop-shadow(0 30px 40px rgba(43,20,110,.25)); background: transparent; }
+[data-theme='dark'] .hk-figure .hk-video { filter: drop-shadow(0 0 40px rgba(139,102,255,.35)) drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+.ob-klaro-in .hk-video { width: 86%; height: auto; display: block; pointer-events: none; }

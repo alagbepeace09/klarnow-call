@@ -1,8 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Klaro from './Klaro.jsx';
 
 // The Klaro render, hosted in this project (public/). Falls back to the CSS Klaro if it can't load.
 export const KLARO_RENDER = '/klaro-agent.webp';
+// Animated Klaro (made in Google Flow, green background keyed out to transparency, forward-then-back loop).
+export const KLARO_ANIM = '/klaro-anim.webm';
+export const KLARO_ANIM_POSTER = '/klaro-anim-poster.webp';
+
+/** Safari can't show transparent WebM, and some people turn motion off: they get the still image. */
+function canAnimate() {
+  if (typeof window === 'undefined') return false;
+  const ua = navigator.userAgent;
+  const webkitOnly = /AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const v = document.createElement('video');
+  return !webkitOnly && !reduce && !!v.canPlayType && v.canPlayType('video/webm; codecs="vp9"') !== '';
+}
+
+/** Looping animated Klaro with a transparent background; falls back to the still render. */
+export function AnimatedKlaro({ alt = '', onFail, priority, ...rest }) {
+  const [anim, setAnim] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => { setAnim(canAnimate()); }, []);
+  useEffect(() => {
+    const v = ref.current; if (!v) return undefined;
+    // Pause when off screen to save battery.
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.05 }) : null;
+    if (io) io.observe(v);
+    return () => { if (io) io.disconnect(); };
+  }, [anim]);
+  if (!anim) return <img src={KLARO_RENDER} alt={alt} width="1254" height="1254" fetchPriority={priority ? 'high' : undefined} onError={onFail} draggable="false" {...rest} />;
+  return (
+    <video ref={ref} className="hk-video" src={KLARO_ANIM} poster={KLARO_ANIM_POSTER} autoPlay muted loop playsInline preload="auto" width="716" height="716"
+      aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'} role={alt ? 'img' : undefined} onError={() => setAnim(false)} disablePictureInPicture {...rest} />
+  );
+}
 
 /**
  * Standalone Klaro (no frame) with an OpenBot-style light line:
@@ -68,7 +100,7 @@ export default function HeroKlaro({ size = 460, id = 'hk', children, beamFrom = 
         {failed ? (
           <div className="hk-fallback"><Klaro mood="welcome" size={size * 0.62} /></div>
         ) : (
-          <img src={KLARO_RENDER} alt="Klaro, the Klaro Call receptionist, waving hello" width="1254" height="1254" fetchPriority="high" onError={() => setFailed(true)} draggable="false" />
+          <AnimatedKlaro alt="Klaro, the Klaro Call receptionist, waving hello" priority onFail={() => setFailed(true)} />
         )}
       </div>
 

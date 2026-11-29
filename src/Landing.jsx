@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Klaro from './components/Klaro.jsx';
 import Icon from './components/Icons.jsx';
 import { SummaryCard } from './Flow.jsx';
-import HeroKlaro, { KlaroRender } from './components/HeroKlaro.jsx';
+import HeroKlaro, { KlaroRender, AnimatedKlaro } from './components/HeroKlaro.jsx';
 import Ally, { CALLERS } from './components/Ally.jsx';
 import { Brand, BrandMark, ThemeToggle } from './components/Brand.jsx';
 import { PRESETS, validUrl, sampleScript, speak, stopSpeech } from './data.js';
@@ -426,7 +426,7 @@ function Outcomes() {
             <p>Every call ends with a <em>clear next step</em>, honest about what's done and what's still pending.</p>
             <div className="ob-dots" aria-hidden="true" />
           </Reveal>
-          <Reveal className="ob-cell ob-klaro" delay={60}><div className="ob-klaro-in"><KlaroRender alt="Klaro" fallbackSize={160} /></div><span className="ob-tag">Klaro · answering 24/7</span></Reveal>
+          <Reveal className="ob-cell ob-klaro" delay={60}><div className="ob-klaro-in"><AnimatedKlaro alt="Klaro" /></div><span className="ob-tag">Klaro · answering 24/7</span></Reveal>
           <Reveal className="ob-cell ob-ally" delay={120}><Ally shape="drip" tile="lime" size={96} radius={18} /><span>The urgent one</span></Reveal>
           <Reveal className="ob-cell ob-accent" delay={60}>
             <div className="ob-pills">
