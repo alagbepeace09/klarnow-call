@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Klaro from './Klaro.jsx';
 
-// The real Klaro render from klarnow.co.uk/call. Falls back to the CSS Klaro if it can't load.
-export const KLARO_RENDER = 'https://www.klarnow.co.uk/images/call/klarnow-call-agent.png';
+// The Klaro render, hosted in this project (public/). Falls back to the CSS Klaro if it can't load.
+export const KLARO_RENDER = '/klaro-agent.webp';
 
 /**
  * Standalone Klaro (no frame) with an OpenBot-style light line:
