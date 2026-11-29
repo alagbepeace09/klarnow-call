@@ -688,7 +688,7 @@ html[data-motion='reduce'] .a-drawer, html[data-motion='reduce'] .a-toast { anim
 .np-plan label { font-size: 13.5px; padding: 8px 16px; border-radius: 99px; cursor: pointer; color: var(--a-muted); }
 .np-plan label.on { background: var(--a-card); color: var(--a-ink); box-shadow: 0 0 0 1px var(--a-line); }
 .np-plan label:focus-within { outline: 2px solid var(--violet); outline-offset: 2px; }
-.np-cta { justify-content: center; height: 52px; font-size: 15px; }
+.np-cta { justify-content: center; height: 52px; font-size: 15px; text-decoration: none; }
 .np-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
 .np-st { display: flex; flex-direction: column; gap: 12px; border-top: 3px solid var(--a-line-2); }
 .np-st.t-green { border-top-color: #3f9a2c; } .np-st.t-amber { border-top-color: #e09a2b; } .np-st.t-red { border-top-color: #d83a22; }
