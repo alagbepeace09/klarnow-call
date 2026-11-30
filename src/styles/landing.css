@@ -529,3 +529,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .hk-figure .hk-video { width: 92%; height: auto; display: block; user-select: none; pointer-events: none; filter: drop-shadow(0 30px 40px rgba(43,20,110,.25)); background: transparent; }
 [data-theme='dark'] .hk-figure .hk-video { filter: drop-shadow(0 0 40px rgba(139,102,255,.35)) drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
 .ob-klaro-in .hk-video { width: 86%; height: auto; display: block; pointer-events: none; }
+
+/* Peeking carousel cards: show only the picture, so no faint unreadable text (contrast fix) */
+.pf-card { opacity: 1; }
+.pf-card .pf-copy, .pf-card .pf-vis { transition: opacity .6s; }
+.pf-card:not(.on) .pf-copy { opacity: 0; }
+.pf-card:not(.on) .pf-vis { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .pf-card .pf-copy, .pf-card .pf-vis { transition: none; } }

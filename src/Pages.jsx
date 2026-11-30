@@ -176,7 +176,7 @@ export function LegalPage({ doc, ...props }) {
         <p className="pg-meta">Last updated {UPDATED}</p>
         <div className="pg-draft" role="note">{DRAFT}</div>
         {d.table && (
-          <div className="pg-table-wrap">
+          <div className="pg-table-wrap" tabIndex={0} role="region" aria-label="Cookies and browser storage Klaro Call uses">
             <table className="pg-table">
               <thead><tr><th>Name</th><th>Type</th><th>What it’s for</th><th>How long</th></tr></thead>
               <tbody>{d.table.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i}>{i === 0 ? <code>{c}</code> : c}</td>)}</tr>)}</tbody>

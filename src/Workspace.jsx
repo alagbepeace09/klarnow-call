@@ -1193,7 +1193,7 @@ export default function Workspace({ ws, apply, live, review, onExamples, me, rea
           </div>
           <div className="adm-title">
             <span className="a-eyebrow">{live ? 'Workspace' : 'Sample workspace'}</span>
-            <h2>{words.slice(0, half).join(' ')}{words.length > 1 && <br />}{words.slice(half).join(' ')}</h2>
+            {ws.biz.length > 22 ? <h2 className="long" title={ws.biz}>{ws.biz}</h2> : <h2>{words.slice(0, half).join(' ')}{words.length > 1 && <br />}{words.slice(half).join(' ')}</h2>}
             {numberOf(ws).value && <a className="adm-num" href={telHref(numberOf(ws).value)} title="Call your Klaro number"><Icon name="phone" size="sm" />{numberOf(ws).value}</a>}
           </div>
           <label className="adm-search">
@@ -1242,7 +1242,7 @@ export default function Workspace({ ws, apply, live, review, onExamples, me, rea
                   <button className={role === 'member' ? 'on' : ''} aria-pressed={role === 'member'} onClick={() => setRole('member')}>{live ? 'Preview as member' : 'Member'}</button>
                 </div>
               ) : <span className={'ap ' + (realRole === 'owner' ? 't-violet' : 't-grey')}><i />{realRole === 'owner' ? 'Owner/admin' : 'Member · view only'}</span>}
-              {role === 'owner' && <button className="ab ab-dark a-new" onClick={() => setNewOpen(true)}><Icon name="plus" size="sm" /><span>New enquiry</span></button>}
+              {role === 'owner' && <button className="ab ab-dark a-new" aria-label="New enquiry" onClick={() => setNewOpen(true)}><Icon name="plus" size="sm" /><span>New enquiry</span></button>}
               <button className="a-circle" onClick={() => go('/app/needs-you')} aria-label={'Needs You, ' + c.needsOpen + ' open'}><Icon name="bell" size="sm" />{c.needsOpen > 0 && <b className="badge">{c.needsOpen}</b>}</button>
               {onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} className="a-theme" />}
             </div>

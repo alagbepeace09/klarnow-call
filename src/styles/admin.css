@@ -717,3 +717,19 @@ html[data-motion='reduce'] .a-drawer, html[data-motion='reduce'] .a-toast { anim
 .np-next span { font-size: 13px; color: var(--a-muted); line-height: 1.45; }
 .np-in-setup { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px dashed var(--a-line-2); }
 @media (max-width: 900px) { .np-pay { grid-template-columns: minmax(0, 1fr); } .np-doc { grid-template-columns: auto minmax(0, 1fr); } .np-doc .ab { grid-column: 2; justify-self: start; } }
+
+/* ---------- Audit fixes (ui-ux-pro-max pass, 30 Nov) ---------- */
+.adm-side { overflow-y: auto; scrollbar-width: none; }
+.adm-side::-webkit-scrollbar { display: none; }
+.adm-title h2.long { font-size: 23px; line-height: 1.12; letter-spacing: -.025em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.su-h:focus, .su-h:focus-visible, .np-h2:focus { outline: none; }
+.a-tr .who { min-width: 0; }
+.a-tr .who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a-chips.edit button { position: relative; }
+.a-chips.edit button::after { content: ''; position: absolute; inset: -7px; }
+.su-list .a-link { padding: 8px 0; text-align: left; }
+.adm-brand { padding: 8px 0; }
+@media (max-width: 720px) {
+  .a-seg button { min-height: 38px; }
+  .adm-search { height: 48px; }
+}

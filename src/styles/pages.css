@@ -77,3 +77,6 @@
 }
 @media (max-width: 480px) { .pg-link { display: none; } .pg-actions .btn { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .pg-drawer, .pg-scrim { animation: none; } }
+.pg-foot a { display: inline-block; padding: 10px 2px; }
+.pg-bar .brand, .pg-bar a:first-child { padding-block: 8px; }
+.pg-table-wrap:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }

@@ -272,7 +272,7 @@ function Platform() {
       <div className="pf-viewport">
         <div className="pf-track" ref={trackRef} style={{ transform: 'translateX(' + x + 'px)' }}>
           {tabs.map((t, i) => (
-            <article key={t.n} id={'pf-card-' + i} role="tabpanel" aria-labelledby={'pf-tab-' + i} className={'pf-card' + (on === i ? ' on' : '')} onClick={() => setOn(i)}>
+            <article key={t.n} id={'pf-card-' + i} role="tabpanel" aria-labelledby={'pf-tab-' + i} className={'pf-card' + (on === i ? ' on' : '')} aria-hidden={on !== i ? 'true' : undefined} onClick={() => setOn(i)}>
               <div className="pf-copy">
                 <h3><span className="dot" />{t.t}</h3>
                 <p>{t.d}</p>
