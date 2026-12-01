@@ -159,6 +159,7 @@ export function initialWorkspace(draft, people, ownerId, nowInput, sample, examp
     sample: isSample,
     examples: examples !== false,
     biz, klaro, kind, team: S.team, url: (draft && draft.url) || '',
+    voice: { tone: (draft && ['warm', 'bright', 'calm'].includes(draft.voice)) ? draft.voice : 'warm', gender: draft && draft.gender === 'male' ? 'male' : 'female' },
     services: (draft && draft.services) || [],
     knowledge: knowledgeFrom(draft),
     people: P, owner,
@@ -229,7 +230,7 @@ export function initialWorkspace(draft, people, ownerId, nowInput, sample, examp
 /** Owner actions on the example calls: add them to explore, or clear them. */
 export function withExamples(s, on, nowIso) {
   if (!on) return { ...s, examples: false, enquiries: [], needs: [] };
-  const fresh = initialWorkspace({ bizName: s.biz, klaroName: s.klaro, kind: s.kind, services: s.services, url: s.url, testCall: s.demoCall }, s.people, s.owner, nowIso || new Date().toISOString(), false, true);
+  const fresh = initialWorkspace({ bizName: s.biz, klaroName: s.klaro, kind: s.kind, services: s.services, url: s.url, testCall: s.demoCall, voice: s.voice && s.voice.tone, gender: s.voice && s.voice.gender }, s.people, s.owner, nowIso || new Date().toISOString(), false, true);
   return { ...s, examples: true, enquiries: fresh.enquiries, needs: fresh.needs, today: fresh.today, todayLong: fresh.todayLong, clock: fresh.clock };
 }
 
@@ -238,9 +239,12 @@ const addTl = (e, t, by, text) => ({ ...e, timeline: e.timeline.concat([{ t, by,
 const personName = (s, id) => (s.people && s.people[id] ? s.people[id].name : 'Someone');
 
 /** Which actions change the record (owner/admin only). */
-export const WRITE_ACTIONS = ['set-handover', 'set-business-number', 'finish-setup', 'set-tz', 'add-enquiry', 'edit-enquiry', 'set-enquiry-status', 'send-followup', 'test-handover', 'assign', 'attempt', 'confirm', 'send-result', 'told', 'resolve', 'reopen', 'request-number', 'cancel-number', 'kb-set', 'kb-add-qa', 'kb-del-qa', 'kb-add-update', 'kb-del-update', 'kb-source', 'rename-biz', 'set-member-role', 'remove-member', 'allow-member'];
+export const WRITE_ACTIONS = ['set-handover', 'set-business-number', 'finish-setup', 'set-tz', 'set-voice', 'add-enquiry', 'edit-enquiry', 'set-enquiry-status', 'send-followup', 'test-handover', 'assign', 'attempt', 'confirm', 'send-result', 'told', 'resolve', 'reopen', 'request-number', 'cancel-number', 'kb-set', 'kb-add-qa', 'kb-del-qa', 'kb-add-update', 'kb-del-update', 'kb-source', 'rename-biz', 'set-member-role', 'remove-member', 'allow-member'];
 /** Changes anyone signed in can make, to their own profile only. */
 export const SELF_ACTIONS = ['update-profile'];
+
+/** Klaro's voice, for workspaces made before the choice existed too. */
+export const voiceOf = (s) => ({ tone: (s.voice && s.voice.tone) || 'warm', gender: (s.voice && s.voice.gender) || 'female' });
 
 export const telHref = (n) => 'tel:' + String(n || '').replace(/[^\d+]/g, '');
 export const numberOf = (s) => (s && s.number && typeof s.number === 'object' ? s.number : { status: 'none' });
@@ -357,6 +361,10 @@ export function reducer(s0, a) {
     }
     case 'set-business-number': return { ...s, businessNumber: String(a.number || '').replace(/[^\d+ ()-]/g, '').trim().slice(0, 24) };
     case 'finish-setup': return { ...s, setupDone: true };
+    case 'set-voice': {
+      const v = voiceOf(s);
+      return { ...s, voice: { tone: ['warm', 'bright', 'calm'].includes(a.tone) ? a.tone : v.tone, gender: a.gender === 'male' || a.gender === 'female' ? a.gender : v.gender } };
+    }
     case 'set-tz': return TIMEZONES.some((z) => z[0] === a.tz) ? { ...s, tz: a.tz } : s;
     case 'handover-test-result': return { ...s, handover: { ...handoverOf(s), lastTest: { ok: !!a.ok, at: (s.today || '') + ' ' + now, to: cleanEmails(a.to), reason: String(a.reason || '').slice(0, 200) } } };
     case 'add-enquiry': {

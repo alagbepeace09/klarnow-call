@@ -5,7 +5,7 @@ import Klaro from './components/Klaro.jsx';
 import { BrandMark, ThemeToggle } from './components/Brand.jsx';
 import { Tag } from './components/Review.jsx';
 import { counts, numberOf, telHref, kbOf, findAnswer, setupSteps } from './workspace/model.js';
-import { SetupFlow, SetupChecklist, NewEnquiry, EnquiryDetails, FollowUp, Connections, TimeZoneCard, NumberStatusDesign, NUM_STATES } from './WorkspaceMore.jsx';
+import { SetupFlow, SetupChecklist, NewEnquiry, EnquiryDetails, FollowUp, Connections, TimeZoneCard, NumberStatusDesign, NUM_STATES, VoiceCard } from './WorkspaceMore.jsx';
 
 const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
@@ -1053,6 +1053,7 @@ function Settings({ ws, me, realRole, role, save, saving, domain, personal, them
         </section>
       </div>
 
+      <VoiceCard ws={ws} owner={owner} save={save} saving={saving} />
       {live && <TimeZoneCard ws={ws} owner={owner} save={save} saving={saving} />}
 
       <section className="a-card">

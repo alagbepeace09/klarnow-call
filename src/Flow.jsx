@@ -61,7 +61,7 @@ export default class Flow extends Component {
     this.state = Object.assign(
       {
         step: 'gen', gen: manual ? 'manual' : 'scanning', scanIdx: 0, url,
-        klaroName: 'Klaro', voice: 'warm', voiceOpen: false, newSvc: '',
+        klaroName: 'Klaro', voice: 'warm', gender: 'female', voiceOpen: false, newSvc: '',
         cc: '+44', phone: '', consent: false,
         call: 'idle', seconds: 0, talk: 'speaking', summaryReady: false, scriptIdx: 0, previewDone: false,
         saveOpen: false, privacyOpen: false, toast: '', protoOpen: false, simScan: 'success', simCall: 'answered', rm: false, playing: false
@@ -75,7 +75,7 @@ export default class Flow extends Component {
         .concat(['Phone', 'Address', 'Opening hours', 'Email'].filter((k) => have.indexOf(k) < 0).map((k) => ({ k, v: '', check: true, ph: 'Not on your site. Add it, or leave blank' })));
       Object.assign(this.state, {
         step: 'gen', gen: d.url ? 'review' : 'manual', scanIdx: 5, url: d.url || '', kind: d.kind || 'general', bizName: d.bizName || '', bizDesc: d.bizDesc || '',
-        services: (d.services || []).slice(), facts, klaroName: d.klaroName || 'Klaro', voice: d.voice || 'warm', greeting: d.greeting || greetingFor(d.bizName, d.klaroName),
+        services: (d.services || []).slice(), facts, klaroName: d.klaroName || 'Klaro', voice: d.voice || 'warm', gender: d.gender === 'male' ? 'male' : 'female', greeting: d.greeting || greetingFor(d.bizName, d.klaroName),
         greetingTouched: !!d.greeting, site: d.url ? { host: d.url, name: d.bizName, services: d.services || [], found: {} } : null, svcGuessed: false
       });
     }
@@ -98,7 +98,7 @@ export default class Flow extends Component {
   }
   draft() {
     const s = this.state;
-    return { bizName: s.bizName || 'Your business', klaroName: s.klaroName || 'Klaro', voice: s.voice, services: s.services, kind: s.kind || 'general', url: s.url, greeting: s.greeting, bizDesc: s.bizDesc, facts: (s.facts || []).filter((f) => (f.v || '').trim()).map((f) => ({ k: f.k, v: f.v })), testCall: s.call === 'completed' ? 'completed' : s.call === 'preview' ? 'preview' : 'none' };
+    return { bizName: s.bizName || 'Your business', klaroName: s.klaroName || 'Klaro', voice: s.voice, gender: s.gender, services: s.services, kind: s.kind || 'general', url: s.url, greeting: s.greeting, bizDesc: s.bizDesc, facts: (s.facts || []).filter((f) => (f.v || '').trim()).map((f) => ({ k: f.k, v: f.v })), testCall: s.call === 'completed' ? 'completed' : s.call === 'preview' ? 'preview' : 'none' };
   }
   sim(k, d) { return (this.props.sim && this.props.sim[k]) || d; }
   componentWillUnmount() { this.clearTimers(); stopSpeech(); clearTimeout(this.toastT); }
@@ -182,7 +182,7 @@ export default class Flow extends Component {
       if (i > lines.length) { this.setState({ previewDone: true }); return; }
       this.setState({ scriptIdx: i });
       const ln = lines[i - 1];
-      if (ln.who === 'k') speak(ln.text, this.state.voice);
+      if (ln.who === 'k') speak(ln.text, this.state.voice, null, this.state.gender);
       this.later(next, ln.who === 'k' ? 4200 : 2400);
     };
     next();
@@ -232,7 +232,7 @@ export default class Flow extends Component {
   editNumber() { this.callAgain(); setTimeout(() => { const el = document.getElementById('kc-tel'); if (el) el.focus(); }, 60); }
   startPreview() { this.clearTimers(); this.setState({ call: 'preview', scriptIdx: 0, previewDone: false }, () => this.runPreview(0)); }
   playGreeting() {
-    const ok = speak(this.state.greeting, this.state.voice, () => this.setState({ playing: false }));
+    const ok = speak(this.state.greeting, this.state.voice, () => this.setState({ playing: false }), this.state.gender);
     if (ok) this.setState({ playing: true }); else this.toast('Your browser can’t play audio here. Try the demo call.');
   }
 
@@ -243,7 +243,7 @@ export default class Flow extends Component {
     const siteLabel = cleanUrl(s.url) || 'your business';
     const kname = s.klaroName || 'Klaro';
     const bizNameOr = s.bizName || 'your business';
-    const voiceLabel = VOICES[s.voice][0] + ' voice';
+    const voiceLabel = VOICES[s.voice][0] + ', ' + (s.gender === 'male' ? 'male' : 'female') + ' voice';
     const onGen = s.step === 'gen', onCall = s.step === 'call';
     const c = s.call;
     const digits = (s.phone || '').replace(/\D/g, '');
@@ -402,6 +402,19 @@ export default class Flow extends Component {
                     </div>
                   )}
                   <div className="kc-field">
+                    <span className="kc-label" id="kc-gender-l">{kname}’s voice</span>
+                    <div className="kc-gender" role="radiogroup" aria-labelledby="kc-gender-l">
+                      {['female', 'male'].map((g) => (
+                        <button key={g} type="button" className={'kc-gender-opt' + (s.gender === g ? ' on' : '')} role="radio" aria-checked={s.gender === g} onClick={() => this.setState({ gender: g }, () => speak('Hi, this is ' + kname + '. Thanks for calling ' + bizNameOr + '.', s.voice, null, g))}>
+                          <span className="ic"><Icon name="speaker" size="sm" /></span>
+                          <span><b>{g === 'female' ? 'Female' : 'Male'}</b><span className="vd">Tap to hear it</span></span>
+                          {s.gender === g && <span className="tick"><Icon name="check" size="sm" style={{ width: 11, height: 11 }} strokeWidth={3} /></span>}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="kc-hint">Callers hear this voice. You can change it later in Settings.</span>
+                  </div>
+                  <div className="kc-field">
                     <label className="kc-label" htmlFor="kc-desc">What you do{s.gen === 'review' && <span className="kc-src">From your site</span>}</label>
                     <textarea className="kc-textarea" id="kc-desc" placeholder="One or two sentences, the way you'd say it on the phone." value={s.bizDesc} onChange={(e) => this.setState({ bizDesc: e.target.value })} />
                   </div>
@@ -445,10 +458,10 @@ export default class Flow extends Component {
                           <input className="kc-input" id="kc-kname" type="text" value={s.klaroName} onChange={(e) => this.onKlaroName(e.target.value)} />
                         </div>
                         <div className="kc-field">
-                          <span className="kc-label">Voice</span>
-                          <div className="kc-voices" role="radiogroup" aria-label="Voice">
+                          <span className="kc-label">Tone</span>
+                          <div className="kc-voices" role="radiogroup" aria-label="Tone of voice">
                             {Object.keys(VOICES).map((v) => (
-                              <button key={v} className={'kc-voice' + (s.voice === v ? ' on' : '')} role="radio" aria-checked={s.voice === v} onClick={() => this.setState({ voice: v }, () => speak('Hi, this is ' + kname + '. Thanks for calling ' + bizNameOr + '.', v))}>
+                              <button key={v} className={'kc-voice' + (s.voice === v ? ' on' : '')} role="radio" aria-checked={s.voice === v} onClick={() => this.setState({ voice: v }, () => speak('Hi, this is ' + kname + '. Thanks for calling ' + bizNameOr + '.', v, null, s.gender))}>
                                 <b>{VOICES[v][0]}</b><span className="vd">{VOICES[v][1]}</span>
                                 {s.voice === v && <span className="tick"><Icon name="check" size="sm" style={{ width: 11, height: 11 }} strokeWidth={3} /></span>}
                               </button>

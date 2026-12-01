@@ -180,14 +180,33 @@ export const TRIES = {
   salon: ['"Can I book braids for Saturday?"', '"Do you need a deposit?"', '"How long does colour take?"']
 };
 
-export function speak(text, voice, onEnd) {
+export const GENDERS = { female: 'Female', male: 'Male' };
+const FEMALE = /female|woman|samantha|serena|kate|karen|moira|tessa|victoria|fiona|susan|zira|hazel|libby|sonia|maisie|mia|aria|jenny|emma|amy|ava|allison|martha|stephanie|catherine|natasha|ezinne|abeo/i;
+const MALE = /\bmale|\bman\b|daniel|arthur|oliver|alex\b|fred|tom\b|george|ryan|thomas|guy|david|mark|rishi|aaron|james|william|liam|noah|eddy|reed|gordon|lee\b|chuka/i;
+function pickVoice(gender) {
+  try {
+    const all = window.speechSynthesis.getVoices() || [];
+    const en = all.filter((v) => /^en[-_]/i.test(v.lang));
+    const gb = en.filter((v) => /GB/i.test(v.lang));
+    const want = gender === 'male' ? (v) => MALE.test(v.name) && !/female/i.test(v.name) : (v) => FEMALE.test(v.name);
+    return gb.find(want) || en.find(want) || null;
+  } catch (e) { return null; }
+}
+try { if (typeof window !== 'undefined' && window.speechSynthesis) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); } } catch (e) { /* ignore */ }
+
+export function speak(text, voice, onEnd, gender) {
   try {
     if (typeof window === 'undefined' || !window.speechSynthesis) return false;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-GB';
+    const g = gender === 'male' ? 'male' : 'female';
+    const pick = pickVoice(g);
+    if (pick) { u.voice = pick; u.lang = pick.lang; }
     u.rate = voice === 'calm' ? 0.92 : voice === 'bright' ? 1.08 : 1;
-    u.pitch = voice === 'bright' ? 1.15 : voice === 'calm' ? 0.9 : 1;
+    let pitch = voice === 'bright' ? 1.15 : voice === 'calm' ? 0.9 : 1;
+    if (!pick) pitch *= g === 'male' ? 0.75 : 1.12; /* no matching voice on this device: shift the default one */
+    u.pitch = pitch;
     if (onEnd) u.onend = onEnd;
     window.speechSynthesis.speak(u);
     return true;

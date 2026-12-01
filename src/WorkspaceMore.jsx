@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './components/Icons.jsx';
 import Klaro from './components/Klaro.jsx';
-import { handoverOf, setupSteps, numberOf, telHref, TIMEZONES, DEFAULT_QUESTIONS } from './workspace/model.js';
+import { handoverOf, setupSteps, numberOf, telHref, TIMEZONES, DEFAULT_QUESTIONS, voiceOf } from './workspace/model.js';
+import { speak } from './data.js';
 
 // Screens added from the redesign inventory: onboarding steps 04–06, the activation checklist,
 // adding and editing enquiries, real follow-up emails, Connections and the time zone setting.
@@ -390,6 +391,32 @@ export function Connections({ ws, role, save, saving, go }) {
 }
 
 /* ---------- Time zone (Settings) ---------- */
+const TONES = [['warm', 'Warm'], ['bright', 'Bright'], ['calm', 'Calm']];
+export function VoiceCard({ ws, owner, save, saving }) {
+  const cur = voiceOf(ws);
+  const [gender, setGender] = useState(cur.gender);
+  const [tone, setTone] = useState(cur.tone);
+  const hear = (g, t) => speak('Hi, this is ' + ws.klaro + '. Thanks for calling ' + ws.biz + '. How can I help?', t, null, g);
+  const changed = gender !== cur.gender || tone !== cur.tone;
+  return (
+    <section className="a-card">
+      <div className="a-card-top"><h2>{ws.klaro}’s voice</h2><span className="a-mute sm">{cur.gender === 'male' ? 'Male' : 'Female'}, {cur.tone}</span></div>
+      <p className="a-fine">The voice callers hear when {ws.klaro} answers. Tap an option to hear it in your browser; the voice on real calls will sound a little different.</p>
+      {owner ? (<>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
+        <div className="a-seg" role="radiogroup" aria-label="Voice">
+          {['female', 'male'].map((g) => <button key={g} role="radio" aria-checked={gender === g} className={gender === g ? 'on' : ''} onClick={() => { setGender(g); hear(g, tone); }}>{g === 'male' ? 'Male' : 'Female'}</button>)}
+        </div>
+        <div className="a-seg" role="radiogroup" aria-label="Tone">
+          {TONES.map(([t, l]) => <button key={t} role="radio" aria-checked={tone === t} className={tone === t ? 'on' : ''} onClick={() => { setTone(t); hear(gender, t); }}>{l}</button>)}
+        </div>
+        </div>
+        <div className="a-actions" style={{ marginTop: 14 }}><button className="ab ab-dark" disabled={saving || !changed} onClick={() => save({ type: 'set-voice', gender, tone })}>Save voice</button></div>
+      </>) : <p className="a-p">{cur.gender === 'male' ? 'Male' : 'Female'} voice, {cur.tone} tone. Only the owner can change it.</p>}
+    </section>
+  );
+}
+
 export function TimeZoneCard({ ws, owner, save, saving }) {
   const local = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return 'Europe/London'; } })();
   const cur = ws.tz || local;

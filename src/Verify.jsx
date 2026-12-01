@@ -264,7 +264,7 @@ export default function Verify({ mode: flow = 'save', draft, review, note, initi
               <div><dt>Receptionist</dt><dd>{kname} for {biz}</dd></div>
               {d.url && <div><dt>Website</dt><dd>{d.url}</dd></div>}
               <div><dt>Services</dt><dd>{(d.services || []).join(', ') || 'None added yet'}</dd></div>
-              <div><dt>Voice</dt><dd>{d.voice === 'bright' ? 'Bright' : d.voice === 'calm' ? 'Calm' : 'Warm'}</dd></div>
+              <div><dt>Voice</dt><dd>{d.gender === 'male' ? 'Male' : 'Female'}, {d.voice === 'bright' ? 'bright' : d.voice === 'calm' ? 'calm' : 'warm'}</dd></div>
               <div><dt>Test call</dt><dd>{d.testCall === 'completed' ? 'Demo summary attached · not counted as a real call' : d.testCall === 'preview' ? 'Example call played in your browser' : 'Skipped'}</dd></div>
               <div><dt>Status</dt><dd>Not live · no number yet</dd></div>
             </dl>

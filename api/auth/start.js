@@ -7,7 +7,7 @@ const cleanDraft = (d) => {
   if (!d || typeof d !== 'object') return {};
   const str = (v, n) => String(v || '').slice(0, n);
   return {
-    bizName: str(d.bizName, 80), klaroName: str(d.klaroName, 30), kind: str(d.kind, 20), voice: str(d.voice, 10), url: str(d.url, 200),
+    bizName: str(d.bizName, 80), klaroName: str(d.klaroName, 30), kind: str(d.kind, 20), voice: str(d.voice, 10), gender: d.gender === 'male' ? 'male' : 'female', url: str(d.url, 200),
     bizDesc: str(d.bizDesc, 400), greeting: str(d.greeting, 400), testCall: str(d.testCall, 12),
     services: Array.isArray(d.services) ? d.services.slice(0, 12).map((x) => str(x, 60)) : [],
     facts: Array.isArray(d.facts) ? d.facts.slice(0, 10).map((f) => ({ k: str(f && f.k, 40), v: str(f && f.v, 120) })) : []
