@@ -1,3 +1,5 @@
+import { isFestive } from '../season.js';
+
 const LABELS = {
   welcome: 'Klaro waving hello',
   thinking: 'Klaro thinking',
@@ -41,6 +43,7 @@ export default function Klaro({ mood = 'welcome', size = 240, decorative = false
         <div className="k-ringfx"><i /><i /><i /></div>
         <div className="k-sound"><i /><i /><i /><i /></div>
         <div className="k-dots"><i /><i /><i /></div>
+        {isFestive() && <img className="k-hat" src="/klaro-hat.webp" alt="" aria-hidden="true" draggable="false" />}
       </div>
       <div className="k-badge">
         {mood === 'success' && (
