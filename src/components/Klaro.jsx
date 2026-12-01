@@ -12,9 +12,10 @@ const LABELS = {
 
 /** Klaro: the Klaro Call receptionist. Pure CSS character, 10em wide. */
 export default function Klaro({ mood = 'welcome', size = 240, decorative = false }) {
+  const xmas = isFestive();
   return (
     <div
-      className={'klaro mood-' + mood}
+      className={'klaro mood-' + mood + (xmas ? ' xmas' : '')}
       style={{ fontSize: size / 10 + 'px' }}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : LABELS[mood]}
@@ -23,7 +24,7 @@ export default function Klaro({ mood = 'welcome', size = 240, decorative = false
       <div className="k-aura" />
       <div className="k-shadow" />
       <div className="k-orbit" />
-      <div className="k-fig">
+      <div className="k-scale"><div className="k-fig">
         <div className="k-arm l" />
         <div className="k-arm r" />
         <div className="k-band" />
@@ -43,8 +44,8 @@ export default function Klaro({ mood = 'welcome', size = 240, decorative = false
         <div className="k-ringfx"><i /><i /><i /></div>
         <div className="k-sound"><i /><i /><i /><i /></div>
         <div className="k-dots"><i /><i /><i /></div>
-        {isFestive() && <img className="k-hat" src="/klaro-hat.webp" alt="" aria-hidden="true" draggable="false" />}
-      </div>
+        {xmas && <img className="k-hat" src="/klaro-hat.webp" alt="" aria-hidden="true" draggable="false" />}
+      </div></div>
       <div className="k-badge">
         {mood === 'success' && (
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
