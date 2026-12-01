@@ -537,10 +537,3 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 .pf-card:not(.on) .pf-vis { opacity: .4; }
 @media (prefers-reduced-motion: reduce) { .pf-card .pf-copy, .pf-card .pf-vis { transition: none; } }
 
-/* ---------- Christmas hat: the festive images are taller (room for the hat), so they sit in the robot's usual square and the hat rises above it ---------- */
-.kx { display: block; position: relative; aspect-ratio: 1 / 1; flex: none; }
-.kx > img, .kx > video { position: absolute !important; left: 0; bottom: 0; width: 100% !important; height: auto !important; margin: 0 !important; max-width: none; }
-.hk-figure .kx-i, .ob-klaro-in .kx-i, .gl-klaro .kx-i { width: 100%; }
-.hk-figure .kx-v { width: 92%; }
-.ob-klaro-in .kx-v { width: 86%; }
-.lp-wall-klaro .kx { width: 92%; margin-bottom: -4%; z-index: 1; }

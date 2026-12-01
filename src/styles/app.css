@@ -329,8 +329,8 @@
 
 /* ---------- Klaro (CSS character, 10em wide) ---------- */
 .klaro { position: relative; width: 10em; height: 11.2em; font-size: 24px; flex: none; }
-/* Christmas hat (1 Dec – 6 Jan): same artwork as the 3D Klaro's hat */
-.k-hat { position: absolute; left: -.56em; top: -2.82em; width: 9.45em; height: auto; pointer-events: none; user-select: none; z-index: 3; filter: drop-shadow(0 .12em .18em rgba(0,0,0,.35)); }
+/* Christmas hat (1 Dec – 6 Jan): cut from the Flow render of Klaro in the hat */
+.k-hat { position: absolute; left: -.9em; top: -1.19em; width: 9.24em; height: auto; pointer-events: none; user-select: none; z-index: 3; filter: drop-shadow(0 .12em .18em rgba(0,0,0,.35)); }
 .k-fig { position: absolute; inset: 0; transform-origin: 50% 100%; animation: k-float 4.2s ease-in-out infinite; }
 .k-shadow { position: absolute; left: 50%; bottom: -.15em; width: 6.4em; height: .9em; margin-left: -3.2em; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); animation: k-shadow 4.2s ease-in-out infinite; }
 .k-aura { position: absolute; left: 50%; top: 42%; width: 9em; height: 9em; margin: -4.5em 0 0 -4.5em; border-radius: 50%; background: radial-gradient(closest-side, rgba(155,92,255,.35), transparent); filter: blur(.4em); }

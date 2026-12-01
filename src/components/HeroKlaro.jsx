@@ -7,8 +7,8 @@ export const KLARO_RENDER = '/klaro-agent.webp';
 // Animated Klaro (made in Google Flow, green background keyed out to transparency, forward-then-back loop).
 export const KLARO_ANIM = '/klaro-anim.webm';
 export const KLARO_ANIM_POSTER = '/klaro-anim-poster.webp';
-// Christmas versions: same robot wearing a Santa hat, with extra room above the head for the hat.
-const XMAS = { still: '/klaro-agent-xmas.webp', w: 1254, h: 1554, anim: '/klaro-anim-xmas.webm', poster: '/klaro-anim-xmas-poster.webp', vw: 716, vh: 928 };
+// Christmas versions (made in Google Flow): the same robot wearing a Santa hat, same square size.
+const XMAS = { still: '/klaro-agent-xmas.webp', anim: '/klaro-anim-xmas.webm', poster: '/klaro-anim-xmas-poster.webp' };
 
 /** Safari can't show transparent WebM, and some people turn motion off: they get the still image. */
 function canAnimate() {
@@ -38,12 +38,11 @@ export function AnimatedKlaro({ alt = '', onFail, priority, ...rest }) {
     return () => { if (io) io.disconnect(); document.removeEventListener('visibilitychange', sync); v.removeEventListener('canplay', sync); clearTimeout(t); };
   }, [anim]);
   const xmas = isFestive();
-  const media = !anim
-    ? <img src={xmas ? XMAS.still : KLARO_RENDER} alt={alt} width="1254" height={xmas ? XMAS.h : 1254} fetchPriority={priority ? 'high' : undefined} onError={onFail} draggable="false" {...rest} />
-    : <video ref={ref} className="hk-video" src={xmas ? XMAS.anim : KLARO_ANIM} poster={xmas ? XMAS.poster : KLARO_ANIM_POSTER} autoPlay muted loop playsInline preload="auto" width="716" height={xmas ? XMAS.vh : 716}
-      aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'} role={alt ? 'img' : undefined} onError={() => setAnim(false)} disablePictureInPicture {...rest} />;
-  // The hat sits above the robot's usual square, so the robot stays exactly where it was.
-  return xmas ? <span className={'kx ' + (anim ? 'kx-v' : 'kx-i')}>{media}</span> : media;
+  if (!anim) return <img src={xmas ? XMAS.still : KLARO_RENDER} alt={alt} width="1254" height="1254" fetchPriority={priority ? 'high' : undefined} onError={onFail} draggable="false" {...rest} />;
+  return (
+    <video ref={ref} className="hk-video" src={xmas ? XMAS.anim : KLARO_ANIM} poster={xmas ? XMAS.poster : KLARO_ANIM_POSTER} autoPlay muted loop playsInline preload="auto" width="716" height="716"
+      aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'} role={alt ? 'img' : undefined} onError={() => setAnim(false)} disablePictureInPicture {...rest} />
+  );
 }
 
 /**
@@ -54,12 +53,7 @@ export function AnimatedKlaro({ alt = '', onFail, priority, ...rest }) {
 export function KlaroRender({ alt = '', fallbackSize = 120, ...rest }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <Klaro mood="welcome" size={fallbackSize} decorative={!alt} />;
-  if (isFestive()) {
-    // Small avatars crop to a head-and-hat shot; larger uses keep the robot in its usual square.
-    if (rest.style && rest.style.objectFit === 'cover') return <img src={XMAS.still} alt={alt} onError={() => setFailed(true)} draggable="false" {...rest} style={{ ...rest.style, objectPosition: '50% 0' }} />;
-    return <span className="kx kx-i"><img src={XMAS.still} alt={alt} onError={() => setFailed(true)} draggable="false" {...rest} /></span>;
-  }
-  return <img src={KLARO_RENDER} alt={alt} onError={() => setFailed(true)} draggable="false" {...rest} />;
+  return <img src={isFestive() ? XMAS.still : KLARO_RENDER} alt={alt} onError={() => setFailed(true)} draggable="false" {...rest} />;
 }
 
 export default function HeroKlaro({ size = 460, id = 'hk', children, beamFrom = -520 }) {
