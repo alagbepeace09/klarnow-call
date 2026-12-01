@@ -96,7 +96,7 @@ function Nav({ onStart, theme, onToggleTheme, signedIn, onOpenApp, onSignIn }) {
           {signedIn
             ? <button className="btn btn-primary btn-block" onClick={() => { setOpen(false); onOpenApp(); }}>Open my workspace<Arr /></button>
             : <>
-              <button className="btn btn-ghost btn-block" onClick={() => { setOpen(false); onSignIn(); }}>Sign in</button>
+              <button className="btn nv-ghost btn-block" onClick={() => { setOpen(false); onSignIn(); }}>Sign in</button>
               <button className="btn btn-primary btn-block" onClick={() => { setOpen(false); focusHero(); }}>Get my receptionist<Arr /></button>
             </>}
           <button className="btn btn-ghost-dark btn-block" onClick={() => { setOpen(false); onStart('', true); }}>No website? Start here</button>

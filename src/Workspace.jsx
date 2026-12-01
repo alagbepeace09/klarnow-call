@@ -690,7 +690,7 @@ function NumberPage({ ws, role, save, saving, design, me, go }) {
     ev.preventDefault();
     if (kind === 'forward' && !/^\+?[\d\s()-]{7,20}$/.test(existing.trim())) { setErr('Enter the number customers call now, like 0161 555 0123.'); return; }
     setErr('');
-    save({ type: 'request-number', kind, area: area.trim(), existing: existing.trim(), mins: 1 }, () => setEditing(false));
+    save({ type: 'request-number', kind, area: '', existing: existing.trim(), mins: 1 }, () => setEditing(false));
   };
   const digits = String(n.value || '').replace(/[^\d+]/g, '');
   const snippets = n.value ? [
@@ -746,7 +746,7 @@ function NumberPage({ ws, role, save, saving, design, me, go }) {
             <h3>Request sent</h3>
             <p className="a-pair-t">{n.kind === 'forward' ? 'Forward ' + n.existing : 'New number' + (n.area ? ' · ' + n.area : '')}</p>
             <div className="a-chips"><span>Requested {n.requestedAt}</span>{n.requestedBy && <span>by {n.requestedBy}</span>}</div>
-            {owner && <div className="a-actions" style={{ marginTop: 16 }}><button className="ab ab-light" onClick={() => setEditing(true)}>Change request</button><button className="ab ab-light" disabled={saving} onClick={() => save({ type: 'cancel-number', mins: 1 })}>Cancel request</button></div>}
+            {owner && <div className="a-actions" style={{ marginTop: 16 }}><button className="ab ab-light" onClick={() => setEditing(true)}>Change request</button></div>}
           </div>
           <div className="a-card a-dark">
             <div className="a-card-top"><h2>What happens next</h2><span className="ap t-amber on-dark"><i />Being set up</span></div>
@@ -764,9 +764,7 @@ function NumberPage({ ws, role, save, saving, design, me, go }) {
             <label className={kind === 'new' ? 'on' : ''}><input type="radio" name="nk" checked={kind === 'new'} onChange={() => setKind('new')} /><span><b>Get a new number</b>A new local number just for {ws.klaro}. Put it on your website.</span></label>
             <label className={kind === 'forward' ? 'on' : ''}><input type="radio" name="nk" checked={kind === 'forward'} onChange={() => setKind('forward')} /><span><b>Keep my number</b>Customers call the number they know. You divert it to {ws.klaro} when you’re busy.</span></label>
           </fieldset>
-          {kind === 'new'
-            ? <div className="a-field"><label htmlFor="nm-area">Where should the number be from? <em>Optional</em></label><input id="nm-area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Manchester (0161), Lagos, or mobile" /></div>
-            : <div className="a-field"><label htmlFor="nm-ex">The number customers call now</label><input id="nm-ex" className={err ? 'bad' : ''} inputMode="tel" value={existing} onChange={(e) => { setExisting(e.target.value); setErr(''); }} placeholder="e.g. 0161 555 0123" aria-invalid={!!err} /></div>}
+          {kind === 'forward' && <div className="a-field"><label htmlFor="nm-ex">The number customers call now</label><input id="nm-ex" className={err ? 'bad' : ''} inputMode="tel" value={existing} onChange={(e) => { setExisting(e.target.value); setErr(''); }} placeholder="e.g. 0161 555 0123" aria-invalid={!!err} /></div>}
           {err && <p className="a-err" role="alert"><Icon name="alert" size="sm" />{err}</p>}
           <div className="a-actions">
             <button className="ab ab-dark" type="submit" disabled={saving}>{saving ? 'Sending…' : n.status === 'requested' ? 'Update request' : 'Request my number'}</button>
