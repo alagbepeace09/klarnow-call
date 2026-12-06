@@ -112,7 +112,7 @@ export default function App() {
   const start = (url, manual) => go('/start' + (manual || !url ? '' : '?site=' + encodeURIComponent(url.trim())), { fresh: true });
   const home = () => go('/', { fresh: true });
   const onSave = (d) => { setDraft(d); store.set('kc-draft', d); go('/save'); };
-  const onVerified = (r) => { if (r.opsOnly) { go('/ops', { fresh: true }); return; } setSession({ signedIn: true, me: r.me, workspace: r.workspace, personal: r.personal, domain: r.domain }); setRole(r.me.role); go(route.next === 'ops' ? '/ops' : r.created && r.me.role === 'owner' ? '/app/setup' : '/app', { fresh: true }); };
+  const onVerified = (r) => { if (r.opsOnly) { go('/ops-backoffice', { fresh: true }); return; } setSession({ signedIn: true, team: !!r.team, me: r.me, workspace: r.workspace, personal: r.personal, domain: r.domain }); setRole(r.me.role); go(route.next === 'ops' ? '/ops-backoffice' : r.created && r.me.role === 'owner' ? '/app/setup' : '/app', { fresh: true }); };
   const exampleCalls = (on) => applyLive({ type: on ? 'load-examples' : 'clear-examples' });
   const onPreviewDone = () => { setRole('owner'); go('/app'); };
   const signOut = () => fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).finally(() => { setSession(null); go('/', { fresh: true }); });
@@ -151,7 +151,7 @@ export default function App() {
   } else if (route.view === 'save') {
     page = <Verify key={route.key} draft={draft} review={review} onSetup={home} onHome={home} onBack={() => go(draft ? '/start?state=restore' : '/start', { fresh: true })} onDone={onVerified} onPreviewDone={onPreviewDone} {...common} />;
   } else if (route.view === 'bo') {
-    page = <Suspense fallback={<div className="kc adm adm-loading" aria-busy="true" role="status"><p>Opening the back office…</p></div>}><BackOffice sub={route.sub} id={route.id} nav={route.nav} go={go} onHome={home} theme={theme} onToggleTheme={toggleTheme} /></Suspense>;
+    page = <Suspense fallback={<div className="kc adm adm-loading" aria-busy="true" role="status"><p>Opening the back office…</p></div>}><BackOffice sub={route.sub} id={route.id} nav={route.nav} go={go} onSignIn={() => go('/signin?next=ops')} onHome={home} theme={theme} onToggleTheme={toggleTheme} /></Suspense>;
   } else if (route.view === 'ops') {
     page = <Ops key={route.key} onHome={home} onSignIn={() => go('/signin?next=ops')} theme={theme} onToggleTheme={toggleTheme} />;
   } else if (route.view === 'signin' || route.view === 'handoff' || (route.view === 'app' && checked && !session && !review && !demo && !route.demo)) {
@@ -162,7 +162,7 @@ export default function App() {
     else if (session) {
       const effective = session.me.role === 'owner' ? role : 'member';
       page = <Workspace ws={withNow(session.workspace)} apply={applyLive} live review={review} onExamples={exampleCalls} me={session.me.email} realRole={session.me.role} domain={session.domain} personal={session.personal}
-        role={effective} setRole={setRole} view={route.ws} enquiryId={route.enquiry} filter={route.filter} teach={route.teach} step={route.step} go={go} sim={review ? sim : { ...sim, email: 'ok' }} onHome={home} onSetup={() => start('', true)} onSignOut={signOut} {...common} />;
+        isTeam={!!session.team} role={effective} setRole={setRole} view={route.ws} enquiryId={route.enquiry} filter={route.filter} teach={route.teach} step={route.step} go={go} sim={review ? sim : { ...sim, email: 'ok' }} onHome={home} onSetup={() => start('', true)} onSignOut={signOut} {...common} />;
     } else {
       page = <Workspace ws={sample} apply={applySample} live={false} review={review} me={role === 'member' ? 'tolu' : 'dami'} realRole={role}
         role={role} setRole={setRole} view={route.ws} enquiryId={route.enquiry} filter={route.filter} teach={route.teach} step={route.step} go={go} sim={sim} onHome={demo ? leaveDemo : home} onSetup={() => (demo ? leaveDemo() : go('/', { fresh: true }))} onSignOut={demo ? leaveDemo : home} {...common} />;

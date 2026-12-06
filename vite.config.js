@@ -12,6 +12,7 @@ function localApi() {
     '/api/logout': './api/logout.js',
     '/api/workspace': './api/workspace.js',
     '/api/ops': './api/ops.js',
+    '/api/team': './api/team.js',
     '/api/contact': './api/contact.js'
   };
   return {

@@ -91,7 +91,7 @@ export async function endSession(req) {
 }
 
 export function publicView(u) {
-  return { signedIn: true, me: { email: u.email, name: u.me.name, role: u.me.role, team: u.me.team }, workspace: u.ws.state, personal: !!u.ws.personal, domain: u.ws.domain };
+  return { signedIn: true, team: isOps(u.email), me: { email: u.email, name: u.me.name, role: u.me.role, team: u.me.team }, workspace: u.ws.state, personal: !!u.ws.personal, domain: u.ws.domain };
 }
 
 /** Klaro Call team members who can assign numbers (comma-separated OPS_EMAILS in Vercel). */

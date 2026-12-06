@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Icon from '../components/Icons.jsx';
+import Icon from './icons.jsx';
 import { BrandMark, ThemeToggle } from '../components/Brand.jsx';
 import { ROLES, can, bizName, KINDS } from './data.js';
 import { loadState, saveState, resetState, apply } from './store.js';
@@ -10,15 +10,27 @@ import { Issues, Businesses, Numbers, Payments, Calls, Bookings, Usage, Waitlist
 import '../styles/backoffice.css';
 
 const PAGES = {
-  '': ['Overview', 'grid'], issues: ['Issues', 'alert'], businesses: ['Businesses', 'home'], numbers: ['Phone numbers', 'phone'], payments: ['Payments', 'scale'],
-  calls: ['Calls', 'speaker'], bookings: ['Bookings and follow-ups', 'calcheck'], usage: ['Usage and spend', 'zap'], waitlist: ['Waitlist', 'inbox'], audit: ['Audit log', 'shield'], team: ['Team and settings', 'cog']
+  '': ['Overview', 'overview'], issues: ['Issues', 'issues'], businesses: ['Businesses', 'businesses'], numbers: ['Phone numbers', 'numbers'], payments: ['Payments', 'payments'],
+  calls: ['Calls', 'calls'], bookings: ['Bookings and follow-ups', 'bookings'], usage: ['Usage and spend', 'usage'], waitlist: ['Waitlist', 'waitlist'], audit: ['Audit log', 'audit'], team: ['Team and settings', 'team']
 };
 const GROUPS = [['Today', ['', 'issues']], ['Businesses', ['businesses', 'numbers', 'payments']], ['Activity', ['calls', 'bookings', 'usage', 'waitlist']], ['Control', ['audit', 'team']]];
 const local = { get: (k, d) => { try { const v = window.localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set: (k, v) => { try { window.localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
 
-export default function BackOffice({ sub, id, nav, go, theme, onToggleTheme, onHome }) {
+export default function BackOffice({ sub, id, nav, go, theme, onToggleTheme, onHome, onSignIn }) {
+  const [access, setAccess] = useState(() => (sessionStorageGet('kc-bo-preview') === '1' ? { mode: 'preview' } : { mode: 'checking' }));
+  useEffect(() => {
+    fetch('/api/team', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (j && j.team) setAccess({ mode: 'team', email: j.email });
+      else setAccess((a) => (a.mode === 'preview' ? a : { mode: 'gate', signedIn: !!(j && j.signedIn), email: j && j.email }));
+    }).catch(() => setAccess((a) => (a.mode === 'preview' ? a : { mode: 'gate' })));
+  }, []);
+  if (access.mode !== 'team' && access.mode !== 'preview') return <Gate access={access} onSignIn={onSignIn} onHome={onHome} theme={theme} onToggleTheme={onToggleTheme} onPreview={() => { sessionStorageSet('kc-bo-preview', '1'); setAccess({ mode: 'preview' }); }} />;
+  return <Shell access={access} sub={sub} id={id} nav={nav} go={go} theme={theme} onToggleTheme={onToggleTheme} onHome={onHome} />;
+}
+
+function Shell({ access, sub, id, nav, go, theme, onToggleTheme, onHome }) {
   const [s, setS] = useState(loadState);
-  const [meEmail, setMeEmail] = useState(() => local.get('kc-bo-me', 'peace@klaro.call'));
+  const [meEmail, setMeEmail] = useState(() => (access.mode === 'team' ? access.email : local.get('kc-bo-me', 'peace@klaro.call')));
   const [showTest, setShowTest] = useState(() => local.get('kc-bo-test', '0') === '1');
   const [toast, setToast] = useState(null);
   const [dialog, setDialog] = useState(null);
@@ -38,7 +50,9 @@ export default function BackOffice({ sub, id, nav, go, theme, onToggleTheme, onH
   useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(null), toast.err ? 7000 : 4200); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { setNavOpen(false); }, [sub, id]);
 
-  const me = s.staff.find((p) => p.email === meEmail) || s.staff[0];
+  const teamMe = access.mode === 'team' ? (s.staff.find((p) => p.email === access.email) || { email: access.email, name: access.email.split('@')[0].replace(/^./, (c) => c.toUpperCase()), role: 'admin', added: new Date().toISOString(), lastIn: new Date().toISOString() }) : null;
+  const staff = teamMe && !s.staff.some((p) => p.email === teamMe.email) ? [teamMe].concat(s.staff) : s.staff;
+  const me = staff.find((p) => p.email === meEmail) || teamMe || s.staff[0];
   const run = (action) => new Promise((resolve, reject) => {
     setTimeout(() => {
       try { const r = apply(s, me, action); setS(r.state); setToast({ text: r.message }); resolve(r); } catch (e) { setToast({ text: e.message, err: true }); reject(e); }
@@ -111,13 +125,16 @@ export default function BackOffice({ sub, id, nav, go, theme, onToggleTheme, onH
           <div className="adm-side-foot">
             <div className="bo-me">
               <span className="a-av sm">{me.name.slice(0, 2).toUpperCase()}</span>
-              <div><b>{me.name}</b><span>{ROLES[me.role]} · team session</span></div>
+              <div><b>{me.name}</b><span>{ROLES[me.role]} · {access.mode === 'team' ? 'signed in' : 'preview'}</span></div>
             </div>
             <label className="bo-preview-as">
               <span>Preview as</span>
-              <span className="a-select pill sm"><select value={me.email} onChange={(e) => setMeEmail(e.target.value)} aria-label="Preview the back office as a team member">{s.staff.map((p) => <option key={p.email} value={p.email}>{p.name} ({ROLES[p.role]})</option>)}</select><Icon name="chev" size="sm" /></span>
+              <span className="a-select pill sm"><select value={me.email} onChange={(e) => setMeEmail(e.target.value)} aria-label="Preview the back office as a team member">{staff.map((p) => <option key={p.email} value={p.email}>{p.name} ({ROLES[p.role]})</option>)}</select><Icon name="chev" size="sm" /></span>
             </label>
-            <button className="a-link" onClick={onHome}>Back to klarocall site</button>
+            <div className="bo-foot-links">
+              <button className="a-link" onClick={onHome}>Klaro Call site</button>
+              {access.mode === 'team' ? <button className="a-link" onClick={() => fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).finally(onHome)}>Sign out</button> : <button className="a-link" onClick={() => { sessionStorageSet('kc-bo-preview', ''); window.location.reload(); }}>Leave preview</button>}
+            </div>
           </div>
         </aside>
 
@@ -149,6 +166,40 @@ export default function BackOffice({ sub, id, nav, go, theme, onToggleTheme, onH
           setDialog(null);
           if (o.then) o.then();
         }} />
+    </div>
+  );
+}
+
+function sessionStorageGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+function sessionStorageSet(k, v) { try { if (v) window.sessionStorage.setItem(k, v); else window.sessionStorage.removeItem(k); } catch (e) { /* ignore */ } }
+
+/* Shown to anyone who isn't signed in with a Klaro team email. */
+function Gate({ access, onSignIn, onHome, onPreview, theme, onToggleTheme }) {
+  useEffect(() => { document.title = 'Klaro team only · Klaro Call'; }, []);
+  return (
+    <div className="kc adm bo bo-gate">
+      <div className="adm-glow" aria-hidden="true" />
+      <main id="main-content" className="bo-gate-in">
+        <div className="bo-gate-top">
+          <a className="adm-brand" href="/" onClick={(e) => { e.preventDefault(); onHome(); }}><BrandMark /><span>klaro<em>call</em></span></a>
+          {onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} className="a-theme" />}
+        </div>
+        {access.mode === 'checking' ? <p className="a-empty" role="status">Checking your sign-in…</p> : (
+          <div className="a-card bo-gate-card">
+            <span className="bo-ic big"><Icon name="lock" size="lg" /></span>
+            <p className="a-eyebrow">Klaro back office</p>
+            <h1>For the Klaro Call team only</h1>
+            <p className="a-p">{access.signedIn
+              ? <>You’re signed in as <b>{access.email}</b>, which isn’t on the team list. Sign in with your Klaro team email instead.</>
+              : <>Sign in with your Klaro team email. You’ll come straight back here.</>}</p>
+            <div className="a-actions">
+              <button className="ab ab-dark" onClick={onSignIn}>Sign in with team email<Icon name="arrow" size="sm" /></button>
+              <button className="ab ab-light" onClick={onPreview}><Icon name="eye" size="sm" />Look around with sample data</button>
+            </div>
+            <p className="a-fine">Team emails are set in Vercel (OPS_EMAILS). The sample preview uses invented businesses and changes nothing real.</p>
+          </div>
+        )}
+      </main>
     </div>
   );
 }

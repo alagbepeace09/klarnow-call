@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     if (j.removed) return send(res, 403, { error: 'removed', message: 'You’ve been removed from the ' + j.ws.state.biz + ' workspace. Ask an owner to add you back.' });
     const token = await createSession(email);
     const view = publicView({ email, me: j.ws.state.people[email], ws: j.ws });
-    return send(res, 200, { ok: true, ...view, created: j.created, joined: !!j.joined }, { 'Set-Cookie': sessionCookie(token, SESSION_DAYS * 86400) });
+    return send(res, 200, { ok: true, ...view, team: isOps(email), created: j.created, joined: !!j.joined }, { 'Set-Cookie': sessionCookie(token, SESSION_DAYS * 86400) });
   } catch (e) {
     console.error('auth_verify', e);
     return send(res, 500, { error: 'server', message: 'Something went wrong on our side. Try again.' });

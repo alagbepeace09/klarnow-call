@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Icon from '../components/Icons.jsx';
+import Icon from './icons.jsx';
 import { KINDS, ROUTE, ISSUE, SEV, ISTATUS, OUTCOME, ROLES, money, fmtDate, fmtTime, fmtWhen, bizName, bizStatus } from './data.js';
 import { Pill, Tabs, Toggle, Empty, Columns, useQuery } from './ui.jsx';
 import { NumberCard } from './Lists.jsx';

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import Icon from '../components/Icons.jsx';
+import Icon from './icons.jsx';
 
 export const Pill = ({ tone = 't-grey', children, title }) => <span className={'ap ' + tone} title={title}><i />{children}</span>;
 

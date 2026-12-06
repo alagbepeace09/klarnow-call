@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import Icon from '../components/Icons.jsx';
+import Icon from './icons.jsx';
 import { KINDS, CITIES, money, fmtWhen, bizName } from './data.js';
 import { Stat, Bars, Columns, Funnel, Pill, Spark } from './ui.jsx';
 
@@ -85,12 +85,12 @@ export default function Overview({ ctx }) {
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const days = daily.map((v, i) => { const d = new Date(now - (29 - i) * DAY); return { value: v, label: d.toLocaleDateString('en-GB', { day: 'numeric' }), tip: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) }; });
 
-  const Q = ({ n, label, to, tone, icon }) => (
-    <button type="button" className={'bo-q' + (n ? ' ' + tone : ' zero')} onClick={() => go(to)}>
-      <span className="ic"><Icon name={icon} size="sm" /></span>
+  const Q = ({ n, label, to, tone, icon, urgent }) => (
+    <button type="button" className={'bo-q' + (n ? '' : ' zero')} onClick={() => go(to)}>
+      <span className="bo-q-top"><span className="bo-ic"><Icon name={icon} size={20} /></span><span className="bo-go"><Icon name="arrow" size="sm" /></span></span>
       <span className="n">{n}</span>
-      <span className="l">{label}</span>
-      <Icon name="arrow" size="sm" className="go" />
+      <span className="l">{n > 0 && <i className={'bo-dot ' + tone} aria-hidden="true" />}{label}</span>
+      {n > 0 && urgent && <span className="u">{urgent}</span>}
     </button>
   );
 
@@ -107,12 +107,12 @@ export default function Overview({ ctx }) {
       <section aria-labelledby="ov-q">
         <h2 className="bo-h2" id="ov-q">Needs a person</h2>
         <div className="bo-queues">
-          <Q n={open.length} label="Open issues" to="/ops-backoffice/issues" tone="t-amber" icon="alert" />
-          <Q n={countType('approval')} label="Waiting for approval" to="/ops-backoffice/numbers?f=waiting" tone="t-amber" icon="check" />
-          <Q n={countType('stuck')} label="Stuck purchases" to="/ops-backoffice/numbers?f=stuck" tone="t-red" icon="wrench" />
-          <Q n={countType('reversed')} label="Reversed payments" to="/ops-backoffice/payments?f=review" tone="t-red" icon="scale" />
-          <Q n={countType('forward')} label="Forwarding, no real call" to="/ops-backoffice/numbers?f=forward" tone="t-amber" icon="route" />
-          <Q n={countType('unclear') + countType('bounce')} label="Unclear texts and emails" to="/ops-backoffice/bookings" tone="t-amber" icon="mail" />
+          <Q n={open.length} label="Open issues" to="/ops-backoffice/issues" tone="t-amber" icon="triangle" urgent={open.filter((i) => i.severity === 'high').length ? open.filter((i) => i.severity === 'high').length + ' high severity' : ''} />
+          <Q n={countType('approval')} label="Waiting for approval" to="/ops-backoffice/numbers?f=waiting" tone="t-amber" icon="badge" />
+          <Q n={countType('stuck')} label="Stuck purchases" to="/ops-backoffice/numbers?f=stuck" tone="t-red" icon="tools" />
+          <Q n={countType('reversed')} label="Reversed payments" to="/ops-backoffice/payments?f=review" tone="t-red" icon="refund" />
+          <Q n={countType('forward')} label="Forwarding, no real call" to="/ops-backoffice/numbers?f=forward" tone="t-amber" icon="forward" />
+          <Q n={countType('unclear') + countType('bounce')} label="Unclear texts and emails" to="/ops-backoffice/bookings" tone="t-amber" icon="message" />
         </div>
       </section>
 
@@ -181,11 +181,11 @@ export default function Overview({ ctx }) {
         <section className="a-card">
           <div className="a-card-top"><h2>Worth a look</h2></div>
           <ul className="bo-watch">
-            <li><button onClick={() => go('/ops-backoffice/businesses?status=quiet')}><b>{quiet.length}</b><span>Live, but no calls in 14 days</span><Icon name="arrow" size="sm" /></button></li>
-            <li><button onClick={() => go('/ops-backoffice/businesses?status=setup')}><b>{stalled.length}</b><span>Stuck in setup over a week</span><Icon name="arrow" size="sm" /></button></li>
-            <li><button onClick={() => go('/ops-backoffice/businesses?status=suspended')}><b>{suspended.length}</b><span>Suspended or being deleted</span><Icon name="arrow" size="sm" /></button></li>
-            <li><button onClick={() => go('/ops-backoffice/issues?type=system')}><b>{sys.length}</b><span>System alerts</span><Icon name="arrow" size="sm" /></button></li>
-            <li><button onClick={() => go('/ops-backoffice/calls?f=refused')}><b>{real.filter((b) => b.allowanceHit).length}</b><span>Hit the call allowance</span><Icon name="arrow" size="sm" /></button></li>
+            <li><button onClick={() => go('/ops-backoffice/businesses?status=quiet')}><span className="bo-ic sm"><Icon name="quiet" size="sm" /></span><b>{quiet.length}</b><span>Live, but no calls in 14 days</span><Icon name="next" size="sm" /></button></li>
+            <li><button onClick={() => go('/ops-backoffice/businesses?status=setup')}><span className="bo-ic sm"><Icon name="stalled" size="sm" /></span><b>{stalled.length}</b><span>Stuck in setup over a week</span><Icon name="next" size="sm" /></button></li>
+            <li><button onClick={() => go('/ops-backoffice/businesses?status=suspended')}><span className="bo-ic sm"><Icon name="suspended" size="sm" /></span><b>{suspended.length}</b><span>Suspended or being deleted</span><Icon name="next" size="sm" /></button></li>
+            <li><button onClick={() => go('/ops-backoffice/issues?type=system')}><span className="bo-ic sm"><Icon name="system" size="sm" /></span><b>{sys.length}</b><span>System alerts</span><Icon name="next" size="sm" /></button></li>
+            <li><button onClick={() => go('/ops-backoffice/calls?f=refused')}><span className="bo-ic sm"><Icon name="allowance" size="sm" /></span><b>{real.filter((b) => b.allowanceHit).length}</b><span>Hit the call allowance</span><Icon name="next" size="sm" /></button></li>
           </ul>
         </section>
         <section className="a-card">

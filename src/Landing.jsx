@@ -734,7 +734,7 @@ function Footer({ signedIn }) {
     ['Product', [['Platform', '#platform'], ['How it works', '#how'], ['Listen in', '#listen'], ['Pricing', '#pricing']]],
     ['Use cases', [['Trades', '#industries'], ['Clinics', '#industries'], ['Salons', '#industries'], ['Restaurants', '#industries']]],
     ['Help', [['FAQ', '#faq'], ['Control & privacy', '#control'], ['Callers', '#callers'], ['Contact us', '/contact']]],
-    ['Account', [[signedIn ? 'Open my workspace' : 'Sign in', signedIn ? '/app' : '/signin'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Cookies', '/cookies']]]
+    ['Account', [[signedIn ? 'Open my workspace' : 'Sign in', signedIn ? '/app' : '/signin'], ['Klaro team', '/ops-backoffice'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Cookies', '/cookies']]]
   ];
   return (
     <footer className="ft">
