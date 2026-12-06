@@ -91,8 +91,16 @@ export async function endSession(req) {
 }
 
 export function publicView(u) {
-  return { signedIn: true, team: isOps(u.email), me: { email: u.email, name: u.me.name, role: u.me.role, team: u.me.team }, workspace: u.ws.state, personal: !!u.ws.personal, domain: u.ws.domain };
+  return { signedIn: true, me: { email: u.email, name: u.me.name, role: u.me.role, team: u.me.team }, workspace: u.ws.state, personal: !!u.ws.personal, domain: u.ws.domain };
 }
 
 /** Klaro Call team members who can assign numbers (comma-separated OPS_EMAILS in Vercel). */
 export const isOps = (email) => String(process.env.OPS_EMAILS || '').toLowerCase().split(/[\s,]+/).filter(Boolean).includes(String(email || '').toLowerCase());
+
+/** The signed-in back office user (separate kc_ops cookie), or null. Re-checks OPS_EMAILS every time. */
+export async function opsEmail(req) {
+  const token = cookies(req).kc_ops;
+  if (!token || token.length > 80) return null;
+  const s = await get('opssess:' + token).catch(() => null);
+  return s && s.email && isOps(s.email) ? s.email : null;
+}

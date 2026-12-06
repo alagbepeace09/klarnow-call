@@ -43,7 +43,7 @@ export function Columns({ points, height = 150, fmt = (v) => v, label, every = 1
   return (
     <figure className="bo-cols" aria-label={label}>
       <div className="grid" style={{ height }}>
-        {[1, 0.5, 0].map((g) => <span key={g} className="gl" style={{ bottom: g * 100 + '%' }}><em>{fmt(Math.round(top * g))}</em></span>)}
+        {[1, 0.5, 0].map((g) => <span key={g} className="bo-gl" style={{ bottom: g * 100 + '%' }}><em>{fmt(Math.round(top * g))}</em></span>)}
         <div className="cols" onMouseLeave={() => setHover(-1)}>
           {points.map((p, i) => (
             <button type="button" key={i} className={'col' + (hover === i ? ' on' : '')} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(-1)} aria-label={(p.tip || p.label) + ': ' + fmt(p.value)}>

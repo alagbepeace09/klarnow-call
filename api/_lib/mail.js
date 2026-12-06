@@ -45,6 +45,28 @@ export async function sendCode(to, code, name, biz) {
   return { ok: true };
 }
 
+/** Back office sign-in code. Same look as the business email, different words. */
+export async function sendOpsCode(to, code) {
+  if (LOCAL && !KEY) { console.log('[local] back office code for ' + to + ': ' + code); return { ok: true, local: true }; }
+  const digits = code.split('').map((d) => '<td style="width:44px;height:56px;border-radius:12px;background:#f4f4f2;border:1px solid #e6e6e3;font:600 26px/56px ui-monospace,Menlo,Consolas,monospace;color:#121214;text-align:center">' + d + '</td>').join('<td style="width:8px"></td>');
+  const body = '<!doctype html><html><body style="margin:0;background:#ebebea;padding:32px 12px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;color:#121214">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">' +
+    '<table role="presentation" width="100%" style="max-width:480px;background:#ffffff;border-radius:28px;padding:32px;border:1px solid #e3e3e0" cellpadding="0" cellspacing="0">' +
+    '<tr><td style="font-size:15px;color:#121214"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#7346ff;margin-right:8px"></span>klaro<span style="color:#8d8d93">call</span> <span style="display:inline-block;margin-left:6px;padding:3px 8px;border-radius:99px;background:#121214;color:#fff;font:500 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase">Back office</span></td></tr>' +
+    '<tr><td style="padding-top:28px;font-size:28px;line-height:1.15;letter-spacing:-0.02em">Your back office code</td></tr>' +
+    '<tr><td style="padding-top:10px;font-size:15px;line-height:1.55;color:#3d3d42">Enter this code to sign in to the Klaro back office. It works for 10 minutes.</td></tr>' +
+    '<tr><td style="padding-top:22px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' + digits + '</tr></table></td></tr>' +
+    '<tr><td style="padding-top:24px;font-size:13px;line-height:1.55;color:#8d8d93">Didn’t try to sign in? Tell the team. Never share this code.</td></tr>' +
+    '</table></td></tr></table></body></html>';
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: FROM, to: [to], subject: code + ' is your Klaro back office code', html: body, text: 'Your Klaro back office code is ' + code + '. It works for 10 minutes. Never share it.' })
+  });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); console.error('resend_error_ops', r.status, j && (j.message || j.name)); return { ok: false }; }
+  return { ok: true };
+}
+
 /** Contact form: sends the visitor's message to the team (CONTACT_EMAIL, or OPS_EMAILS). */
 export const contactTo = () => String(process.env.CONTACT_EMAIL || process.env.OPS_EMAILS || '').split(/[\s,]+/).filter((e) => e.includes('@'));
 

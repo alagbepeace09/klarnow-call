@@ -1,16 +1,8 @@
 // Klaro Call team page: see number requests and assign real numbers to workspaces.
 import { readBody, send, methodNotAllowed } from './_lib/http.js';
 import { get, set, storeReady } from './_lib/store.js';
-import { cookies } from './_lib/http.js';
-import { isOps } from './_lib/auth.js';
+import { isOps, opsEmail } from './_lib/auth.js';
 import { sendMail, numberReadyEmail } from './_lib/mail.js';
-
-async function opsUser(req) {
-  const token = cookies(req).kc_session;
-  if (!token || token.length > 80) return null;
-  const s = await get('sess:' + token);
-  return s && s.email ? s.email : null;
-}
 
 const summary = (ws) => {
   const s = ws.state;
@@ -20,9 +12,9 @@ const summary = (ws) => {
 
 export default async function handler(req, res) {
   if (!storeReady()) return send(res, 503, { error: 'storage_not_configured' });
-  const email = await opsUser(req).catch(() => null);
-  if (!email) return send(res, 401, { error: 'signed_out', message: 'Sign in with your Klaro Call team email.' });
-  if (!isOps(email)) return send(res, 403, { error: 'not_ops', message: email + ' isn’t on the Klaro Call team list (OPS_EMAILS in Vercel).' });
+  const email = await opsEmail(req).catch(() => null);
+  if (!email) return send(res, 401, { error: 'signed_out', message: 'Sign in to the Klaro back office first.' });
+  if (!isOps(email)) return send(res, 403, { error: 'not_ops', message: email + ' doesn’t have back office access.' });
 
   if (req.method === 'GET') {
     const idx = (await get('ws:index')) || [];

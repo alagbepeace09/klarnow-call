@@ -41,7 +41,7 @@ export function Issues({ ctx }) {
   const cur = open && s.issues.find((i) => i.id === open);
   return (
     <div className="bo-page">
-      <Head eyebrow="One queue for everything that needs a person" title="Issues" sub="Issues that clear on their own close themselves and say why." />
+      <Head eyebrow="Needs a person" title="Issues" />
       <div className="bo-toolbar">
         <Tabs label="Status" value={q.st} onChange={(v) => setQ({ st: v, p: '1' })} tabs={[{ id: 'active', label: 'To do', count: cnt('active') }, { id: 'progress', label: 'In progress', count: cnt('progress') }, { id: 'handled', label: 'Handled', count: cnt('handled') }, { id: 'all', label: 'All', count: cnt('all') }]} />
         <div className="bo-filters">
@@ -120,7 +120,7 @@ export function Businesses({ ctx }) {
   const filters = ['status', 'num', 'paid', 'kind', 'city', 'issues'].filter((k) => q[k]).length;
   return (
     <div className="bo-page">
-      <Head eyebrow={list.length + ' of ' + s.businesses.filter((b) => ctx.showTest || !b.test).length + ' businesses' + (ctx.showTest ? ' · test businesses shown' : '')} title="Businesses" sub="Find any business by name, email, website or phone number.">
+      <Head eyebrow={list.length + ' of ' + s.businesses.filter((b) => ctx.showTest || !b.test).length + ' businesses' + (ctx.showTest ? ' · test businesses shown' : '')} title="Businesses">
         {ctx.can('export') && <button className="ab ab-light" onClick={exportCsv}><Icon name="doc" size="sm" />Export CSV</button>}
       </Head>
       <div className="bo-toolbar">
@@ -178,7 +178,7 @@ export function Numbers({ ctx }) {
   const list = base.filter(F[q.f] || F.todo);
   return (
     <div className="bo-page">
-      <Head eyebrow="Approvals, purchases and forwarding checks" title="Phone numbers" sub="Numbers are only bought and connected by the number worker, which runs the ownership and routing checks. Nobody types a number in." />
+      <Head eyebrow="Approvals and purchases" title="Phone numbers" />
       <div className="bo-toolbar">
         <Tabs label="Filter" value={q.f} onChange={(v) => setQ({ f: v })} tabs={[['todo', 'To do'], ['waiting', 'Waiting for approval'], ['stuck', 'Stuck'], ['forward', 'Forwarding check'], ['live', 'Live'], ['all', 'All']].map(([id, label]) => ({ id, label, count: base.filter(F[id]).length }))} />
         <div className="bo-filters"><Search value={q.q} onChange={(v) => setQ({ q: v })} placeholder="Business, email or number" /></div>
@@ -275,7 +275,7 @@ export function Payments({ ctx }) {
   const cols = { '--cols': '100px 1.6fr 90px 1.2fr 1.2fr 1fr 1.3fr' };
   return (
     <div className="bo-page">
-      <Head eyebrow={money(total) + ' paid in the last ' + q.range + ' days'} title="Payments" sub="Refunds and disputes are made in Stripe, not here. When one happens the team decides whether the number stays." />
+      <Head eyebrow={money(total) + ' paid in the last ' + q.range + ' days'} title="Payments" sub="Refunds and disputes happen in Stripe." />
       <div className="bo-toolbar">
         <Tabs label="Filter" value={q.f} onChange={(v) => setQ({ f: v, p: '1' })} tabs={[['all', 'All'], ['review', 'Needs review'], ['paid', 'Paid'], ['reversed', 'Refunded or disputed']].map(([id, label]) => ({ id, label, count: base.filter(F[id]).length }))} />
         <div className="bo-filters">
@@ -333,7 +333,7 @@ export function Calls({ ctx }) {
   const cb = cur && s.businesses.find((b) => b.id === cur.biz);
   return (
     <div className="bo-page">
-      <Head eyebrow={base.length + ' calls in the last ' + (q.range === '1' ? '24 hours' : q.range + ' days')} title="Calls" sub="Every call across all businesses. Open one for its timeline: transcript, tool calls and how long Klaro took to speak. Klaro keeps text transcripts only, never audio." />
+      <Head eyebrow={base.length + ' calls in the last ' + (q.range === '1' ? '24 hours' : q.range + ' days')} title="Calls" />
       <div className="bo-toolbar">
         <Tabs label="Filter" value={q.f} onChange={(v) => setQ({ f: v, p: '1' })} tabs={[['all', 'All'], ['action', 'Needs action'], ['booking', 'Booking requests'], ['refused', 'Refused'], ['error', 'Errors']].map(([id, label]) => ({ id, label, count: base.filter(F[id]).length }))} />
         <div className="bo-filters">
@@ -389,7 +389,7 @@ export function Bookings({ ctx }) {
   const list = base.filter(T[q.t] || T.check).filter((f) => !term || bizName(s.businesses.find((b) => b.id === f.biz)).toLowerCase().includes(term)).sort((a, b) => (a.at < b.at ? 1 : -1));
   return (
     <div className="bo-page">
-      <Head eyebrow="Across every business" title="Bookings and follow-ups" sub="What owners see in their own workspace, for all businesses at once. Bookings are confirmed by a person, never by Klaro; the team doesn’t confirm for owners." />
+      <Head eyebrow="All businesses" title="Bookings and follow-ups" />
       <div className="bo-toolbar">
         <Tabs label="List" value={q.t} onChange={(v) => setQ({ t: v })} tabs={[['check', 'Check first'], ['email', 'Email problems'], ['waiting', 'Waiting too long']].map(([id, label]) => ({ id, label, count: base.filter(T[id]).length }))} />
         <div className="bo-filters">
@@ -430,7 +430,7 @@ export function Usage({ ctx }) {
   const cols = { '--cols': '1.6fr 80px 90px 90px 70px 90px 100px 100px' };
   return (
     <div className="bo-page">
-      <Head eyebrow="This month" title="Usage and spend" sub="Twilio spend against the server’s limits, and what each business costs to run. This feeds pricing.">
+      <Head eyebrow="This month" title="Usage and spend">
         {ctx.can('export') && <button className="ab ab-light" onClick={() => downloadCsv('klaro-usage.csv', rows.map((u) => ({ business: bizName(u.b), calls: u.calls, minutes: u.minutes, ai_cost: u.model, texts: u.texts, number_rental: u.rental, twilio_cost: u.twilio, total_cost: u.cost.toFixed(2) })))}><Icon name="doc" size="sm" />Export CSV</button>}
       </Head>
       <div className="bo-limits">
@@ -467,7 +467,7 @@ export function Waitlist({ ctx }) {
   const cols = { '--cols': '90px 1.3fr 1.3fr 1.6fr 1.6fr 150px' };
   return (
     <div className="bo-page">
-      <Head eyebrow={s.waitlist.length + ' people · newest first'} title="Pilot waitlist" sub="“Signed up” is set automatically when the same email creates a business. No email is sent when someone joins.">
+      <Head eyebrow={s.waitlist.length + ' people · newest first'} title="Pilot waitlist">
         {ctx.can('export') && <button className="ab ab-light" onClick={() => downloadCsv('klaro-waitlist.csv', list.map((w) => ({ joined: w.at.slice(0, 10), name: w.name, business: w.business, email: w.email, phone: w.phone, wants: w.wants, updates: w.updates ? 'yes' : 'no', status: w.status })))}><Icon name="doc" size="sm" />Export CSV</button>}
       </Head>
       <div className="bo-toolbar">
@@ -504,7 +504,7 @@ export function Audit({ ctx }) {
   const cols = { '--cols': '130px 100px 1.6fr 1.3fr 1.4fr 1.6fr' };
   return (
     <div className="bo-page">
-      <Head eyebrow="Can’t be edited or deleted" title="Audit log" sub="Every change made from the back office, and every external side effect, with who did it, when, the values before and after, and the reason.">
+      <Head eyebrow="Read-only" title="Audit log">
         {ctx.can('settings') && <button className="ab ab-light" onClick={() => downloadCsv('klaro-audit.csv', list.map((a) => ({ when: a.at, who: a.who, action: a.action, business: a.biz ? bizName(s.businesses.find((b) => b.id === a.biz)) : '', before: a.before, after: a.after, reason: a.reason })))}><Icon name="doc" size="sm" />Export CSV</button>}
       </Head>
       <div className="bo-filters wide">

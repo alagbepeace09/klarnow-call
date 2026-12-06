@@ -81,8 +81,6 @@ export default function Overview({ ctx }) {
   const tw = s.twilio;
   const numbersUsed = all.filter((b) => b.number.status === 'live' || b.number.status === 'buying').length;
   const sys = open.filter((i) => i.type === 'system');
-  const hour = new Date(now).getHours();
-  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const days = daily.map((v, i) => { const d = new Date(now - (29 - i) * DAY); return { value: v, label: d.toLocaleDateString('en-GB', { day: 'numeric' }), tip: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) }; });
 
   const Q = ({ n, label, to, tone, icon, urgent }) => (
@@ -98,9 +96,8 @@ export default function Overview({ ctx }) {
     <div className="bo-page">
       <header className="a-head">
         <div>
-          <p className="a-eyebrow">{greet}, {ctx.me.name} · {new Date(now).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <p className="a-eyebrow">{new Date(now).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}{showTest ? ' · incl. test businesses' : ''}</p>
           <h1>Overview</h1>
-          <p className="a-sub">What needs the team today, and how Klaro and its businesses are doing.{showTest ? ' Test businesses are included.' : ''}</p>
         </div>
       </header>
 

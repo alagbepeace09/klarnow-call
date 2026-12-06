@@ -1118,7 +1118,7 @@ function NextReview({ which, go, role, onSetup }) {
   );
 }
 
-export default function Workspace({ ws, apply, live, review, isTeam, onExamples, me, realRole, domain, personal, role, setRole, view, enquiryId, filter, teach, step, go, sim, onHome, onSetup, onSignOut, theme, onToggleTheme, motion, ann }) {
+export default function Workspace({ ws, apply, live, review, onExamples, me, realRole, domain, personal, role, setRole, view, enquiryId, filter, teach, step, go, sim, onHome, onSetup, onSignOut, theme, onToggleTheme, motion, ann }) {
   PEOPLE = ws.people || {};
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
@@ -1211,7 +1211,6 @@ export default function Workspace({ ws, apply, live, review, isTeam, onExamples,
             ))}
           </nav>
           <div className="adm-side-foot">
-            {isTeam && <button className="ab ab-dark ws-bo-link" onClick={() => go('/ops-backoffice')}><Icon name="shield" size="sm" />Klaro back office</button>}
             <div className="adm-team">
               <div className="adm-team-top"><b>Team</b><span>{team.length} {team.length === 1 ? 'person' : 'people'}</span></div>
               <div className="adm-team-avs">{team.slice(0, 6).map((p) => <span key={p.id} className="a-av sm" title={p.name + ' · ' + (p.role === 'owner' ? 'Owner/admin' : 'Member')}>{initials(p.name).slice(0, 2)}</span>)}</div>

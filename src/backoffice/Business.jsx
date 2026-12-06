@@ -177,7 +177,7 @@ export function Team({ ctx }) {
   const admin = ctx.can('team');
   return (
     <div className="bo-page">
-      <header className="a-head"><div><p className="a-eyebrow">Admins only for changes</p><h1>Team and settings</h1><p className="a-sub">Who can use the back office, and the limits that apply to every business.</p></div>
+      <header className="a-head"><div><p className="a-eyebrow">Admins only</p><h1>Team and settings</h1></div>
         {admin && <div className="a-actions"><button className="ab ab-dark" onClick={() => ctx.ask({ title: 'Add a team member', body: <p className="a-p">They sign in on the normal Sign in page with this email and get a 12-hour team session.</p>, fields: [{ id: 'name', label: 'Name', required: true }, { id: 'email', label: 'Work email', type: 'email', required: true }, { id: 'role', label: 'Role', type: 'select', value: 'viewer', options: Object.entries(ROLES) }], reason: true, confirm: 'Add', action: { type: 'staff-add' }, check: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? '' : 'Enter a valid email.'), map: (v) => ({ ...v, email: v.email.trim().toLowerCase() }) })}><Icon name="plus" size="sm" />Add team member</button></div>}
       </header>
       <section className="a-card bo-tablecard">

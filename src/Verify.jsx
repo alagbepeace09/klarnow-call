@@ -97,13 +97,12 @@ export default function Verify({ mode: flow = 'save', draft, review, note, initi
     if (mode === 'preview') {
       setTimeout(() => {
         if (code !== PREVIEW_CODE) { setStep('code'); setCodeErr('That code doesn’t match. Check the code on screen.'); return; }
-        setResult({ preview: true, me: SAMPLE_PEOPLE.dami, role: 'owner' }); setStep('done');
+        onPreviewDone();
       }, 600);
       return;
     }
     const r = await post('/api/auth/verify', { email: email.trim(), code });
-    if (r.ok && r.opsOnly) { onDone(r); return; }
-    if (r.ok) { setResult(r); setStep('done'); return; }
+    if (r.ok) { onDone(r); return; }
     if (r.error === 'expired' || r.error === 'locked') { setStep('expired'); setCodeErr(r.message); setDigits(['', '', '', '', '', '']); return; }
     setStep('code'); setCodeErr(r.message || 'That code doesn’t match.');
   };
