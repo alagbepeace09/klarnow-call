@@ -58,7 +58,7 @@ export function apply(state, me, a) {
     case 'retry': biz.number.status = 'buying'; biz.number.history.unshift({ type: 'retry', by: me.name, at, detail: 'Retried after: ' + biz.number.error }); closeIssues('stuck', 'Retried by ' + me.name + '.'); log('Retried stuck purchase', 'Stuck', 'Buying'); biz.number.error = ''; message = 'Retrying. The number worker will try again now.'; break;
     case 'renew': biz.number.approval.until = new Date(Date.now() + 30 * 864e5).toISOString(); biz.number.history.unshift({ type: 'renewed', by: me.name, at, detail: '30 more days' }); closeIssues('expiring', 'Renewed by ' + me.name + '.'); log('Renewed approval', '', '30 more days'); message = 'Approval renewed for 30 days.'; break;
     case 'resend': biz.number.history.unshift({ type: 'email', by: me.name, at, detail: '“Your Klaro number is ready” resent to ' + biz.owner.email }); log('Resent “Your Klaro number is ready”', '', biz.owner.email); message = 'Email resent to ' + biz.owner.email + '.'; break;
-    case 'docs-ask': biz.number.docs = { asked: at, received: null, note: a.text }; log('Asked for identity documents', '', a.text); message = 'Recorded. Email the owner from your inbox; uploads aren’t built yet.'; break;
+    case 'docs-ask': biz.number.docs = { asked: at, received: null, note: a.text }; log('Asked for identity documents', '', a.text); message = 'Request recorded.'; break;
     case 'docs-received': biz.number.docs.received = at; closeIssues('docs', 'Documents received.'); log('Marked identity documents received', 'Asked', 'Received'); message = 'Marked received.'; break;
 
     case 'keep': {

@@ -47,7 +47,6 @@ export default function Business({ ctx, id }) {
         </div>
         <div className="a-actions bo-bizact">
           {ctx.can('toggles') && <button className="ab ab-light" onClick={() => ctx.ask({ title: 'Email ' + b.owner.name, body: <p className="a-p">Sent from the Klaro Call team to {b.owner.email}. A copy goes in the audit log.</p>, fields: [{ id: 'text', label: 'Message', type: 'textarea', required: true }], confirm: 'Send email', action: { type: 'message-owner', biz: b.id } })}><Icon name="mail" size="sm" />Email owner</button>}
-          <button className="ab ab-light" disabled title="Open question for Kyel: can the team open an owner’s workspace read-only for support?"><Icon name="eye" size="sm" />View as owner</button>
           {ctx.can('suspend') && (b.status === 'suspended' ? (!b.deleteAt && <button className="ab ab-dark" onClick={restore}>Restore</button>) : <button className="ab ab-danger-light" onClick={suspend}>Suspend</button>)}
         </div>
       </header>
@@ -203,7 +202,7 @@ export function Team({ ctx }) {
               <div key={t} className="bo-tr" style={{ '--cols': '2.4fr 90px 90px 90px' }}><span>{t}</span>{r.map((x, k) => <span key={k} className="c">{x ? <Icon name="check" size="sm" className="ok" /> : <span className="muted">–</span>}</span>)}</div>
             ))}
           </div>
-          <p className="a-fine">Proposed in the requirements; Kyel to confirm. Every action is checked on the server too, not only by hiding buttons.</p>
+          <p className="a-fine">Every action is checked on the server too, not only by hiding buttons.</p>
         </details>
       </section>
 
@@ -221,7 +220,6 @@ export function Team({ ctx }) {
           </div>
           <h3 className="bo-h3">Christmas schedule</h3>
           {s.settings.safeSchedule.map((w, k) => <Toggle key={k} label={w.from + ' → ' + w.to} hint={k === 0 ? 'Office closed 24 to 26 Dec' : 'Office closed 31 Dec to 1 Jan'} on={w.on} disabled={!ctx.can('settings')} onChange={(v) => ctx.ask({ title: v ? 'Schedule safe mode?' : 'Clear this schedule?', body: <p className="a-p">{w.from} to {w.to}, for every pilot.</p>, reason: true, confirm: 'Save', action: { type: 'safe-schedule', index: k, on: v } })} />)}
-          <p className="a-fine">Whether pilots go to safe mode over the break, or someone stays on call, is still open.</p>
         </section>
       </div>
     </div>

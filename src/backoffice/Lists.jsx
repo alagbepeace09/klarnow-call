@@ -245,7 +245,7 @@ export function NumberCard({ ctx, b, rev, expiring, fwdWait, flat }) {
           {n.status === 'stuck' && ctx.can('approve') && <button className="ab ab-dark" onClick={() => ctx.run({ type: 'retry', biz: b.id })}>Retry purchase</button>}
           {expiring && ctx.can('approve') && <button className="ab ab-light" onClick={() => ctx.run({ type: 'renew', biz: b.id })}>Renew 30 days</button>}
           {n.docs && !n.docs.received && ctx.can('approve') && <button className="ab ab-light" onClick={() => ctx.run({ type: 'docs-received', biz: b.id })}>Documents received</button>}
-          {!n.docs && n.status !== 'live' && n.status !== 'released' && ctx.can('approve') && <button className="ab ab-light" onClick={() => ctx.ask({ title: 'Ask for identity documents', body: <p className="a-p">This records the request. Email the owner yourself; uploads aren’t built yet.</p>, fields: [{ id: 'text', label: 'What did you ask for?', placeholder: 'Proof of address for the business', required: true }], confirm: 'Record request', action: { type: 'docs-ask', biz: b.id } })}>Ask for documents</button>}
+          {!n.docs && n.status !== 'live' && n.status !== 'released' && ctx.can('approve') && <button className="ab ab-light" onClick={() => ctx.ask({ title: 'Ask for identity documents', body: <p className="a-p">This records the request against the number. Send the owner the details by email.</p>, fields: [{ id: 'text', label: 'What did you ask for?', placeholder: 'Proof of address for the business', required: true }], confirm: 'Record request', action: { type: 'docs-ask', biz: b.id } })}>Ask for documents</button>}
           {rev && ctx.can('review') && <button className="ab ab-dark" onClick={() => ctx.ask({ title: 'Keep the number for ' + bizName(b) + '?', body: <p className="a-p">The number stays connected even though the £15 was {rev.status.toLowerCase()}.</p>, reason: 'Why keep it?', confirm: 'Keep number', action: { type: 'keep', biz: b.id, payment: rev.id } })}>Keep number</button>}
           {(n.status === 'live' || rev) && n.status !== 'released' && ctx.can('release') && <button className="ab ab-danger-light" onClick={release}>Release number</button>}
           {n.status === 'live' && ctx.can('resend') && <button className="ab ab-light" onClick={() => ctx.run({ type: 'resend', biz: b.id })}>Resend “number is ready”</button>}
@@ -309,7 +309,6 @@ export function Payments({ ctx }) {
         </div>
         <Pager page={pg} pages={pages(list)} onPage={(n) => setQ({ p: String(n) })} />
       </div>
-      <p className="a-fine">Later: deposits taken from callers and usage-based charges will appear here once they’re built.</p>
     </div>
   );
 }
@@ -372,7 +371,6 @@ export function Calls({ ctx }) {
                 <li key={k} className={who}><span className="mono">{(cur.firstWordsMs / 1000 + k * 4.2).toFixed(1)}s</span><p>{who === 'k' ? <b>Klaro</b> : who === 'c' ? <b>Caller</b> : who === 't' ? <b>Tool</b> : <b>Error</b>}{text.replace('{b}', bizName(cb))}</p></li>
               ))}
             </ol>
-            <p className="a-fine">Sample transcript. Whether owners can see this timeline too is still an open question for Kyel.</p>
           </>
         ))}
       </Drawer>
@@ -399,7 +397,7 @@ export function Bookings({ ctx }) {
           <Select label="Show" value={q.show} onChange={(v) => setQ({ show: v })} options={[['open', 'Not reviewed'], ['all', 'Include reviewed']]} />
         </div>
       </div>
-      <p className="a-fine">{q.t === 'check' ? 'Confirmation texts and emails with an unclear outcome. These are never resent automatically; the owner is told to check with the caller.' : q.t === 'email' ? 'Bounces and complaints on follow-up emails sent to callers.' : 'Booking requests still in an owner’s Needs You after 24 hours (proposed).'}</p>
+      <p className="a-fine">{q.t === 'check' ? 'Confirmation texts and emails with an unclear outcome. These are never resent automatically; the owner is told to check with the caller.' : q.t === 'email' ? 'Bounces and complaints on follow-up emails sent to callers.' : 'Booking requests still in an owner’s Needs You after 24 hours.'}</p>
       <div className="bo-cards">
         {list.map((f) => (
           <article key={f.id} className={'a-card bo-fu' + (f.status !== 'open' ? ' done' : '')}>
@@ -441,7 +439,7 @@ export function Usage({ ctx }) {
         <div className="a-card"><span className="lab">Highest number price</span><b>{money(tw.maxPrice)}<em> a month</em></b><span className="a-fine mono">TWILIO_MAX_NUMBER_MONTHLY_PRICE</span></div>
         <div className={'a-card' + (tw.balance < tw.alertAt ? ' bo-low' : '')}><span className="lab">Twilio balance</span><b>{money(tw.balance)}</b>{tw.balance < tw.alertAt ? <Pill tone="t-red">Below the {money(tw.alertAt)} alert</Pill> : <Pill tone="t-green">Healthy</Pill>}</div>
       </div>
-      <p className="a-fine">Limits are server settings, shown read-only. Whether they become editable here is an open question for Kyel.</p>
+      <p className="a-fine">Limits are set on the server and shown here read-only.</p>
       <div className="bo-filters"><Search value={q.q} onChange={(v) => setQ({ q: v })} placeholder="Business" /></div>
       <div className="a-card bo-tablecard">
         <div className="bo-table" aria-label="Usage per business">
@@ -489,7 +487,7 @@ export function Waitlist({ ctx }) {
         </div>
         <Pager page={pg} pages={pages(list)} onPage={(n) => setQ({ p: String(n) })} />
       </div>
-      <p className="a-fine">Open question for Kyel: send invite emails from here, or not for now. {fmtWhen(s.waitlist[0].at, now)} was the latest join.</p>
+      <p className="a-fine">Latest join {fmtWhen(s.waitlist[0].at, now)}.</p>
     </div>
   );
 }
