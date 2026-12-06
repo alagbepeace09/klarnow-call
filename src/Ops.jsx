@@ -52,7 +52,7 @@ export default function Ops({ onSignIn, onHome, theme, onToggleTheme }) {
 
         {data && (
           <div className="a-page">
-            <header className="a-head"><div><p className="a-eyebrow">Private · Klaro Call team only</p><h1>Phone numbers</h1><p className="a-sub">Businesses request a number in their dashboard. Add the real number here and it appears for them straight away.</p></div></header>
+            <header className="a-head"><div><p className="a-eyebrow">Private · Klaro Call team only</p><h1>Phone numbers</h1><p className="a-sub">Businesses request a number in their dashboard. Add the real number here and it appears for them straight away.</p></div><a className="ab ab-light" href="/ops-backoffice">Open the new back office (preview)</a></header>
             <div className="a-toolbar">
               <div className="a-seg" role="tablist" aria-label="Filter">
                 <button role="tab" aria-selected={filter === 'todo'} className={filter === 'todo' ? 'on' : ''} onClick={() => setFilter('todo')}>To do <em>{count('requested')}</em></button>

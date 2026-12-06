@@ -1,9 +1,10 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react';
 import Landing from './Landing.jsx';
 import Flow from './Flow.jsx';
 import Verify from './Verify.jsx';
 import Workspace from './Workspace.jsx';
 import Ops from './Ops.jsx';
+const BackOffice = lazy(() => import('./backoffice/BackOffice.jsx'));
 import { NotFound, LegalPage, Contact, ErrorBoundary } from './Pages.jsx';
 import Klaro from './components/Klaro.jsx';
 import { useTheme } from './components/Brand.jsx';
@@ -31,6 +32,7 @@ function readRoute() {
   if (path === '/save') return { view: 'save', key };
   if (path === '/signin') return { view: 'signin', key, next: p.get('next') || '' };
   if (path === '/ops') return { view: 'ops', key };
+  if (path === '/ops-backoffice' || path.startsWith('/ops-backoffice/')) { const seg = path.split('/').slice(2); return { view: 'bo', sub: seg[0] || '', id: seg[1] || '', nav: path + window.location.search + '|' + Date.now(), key: 'bo' }; }
   if (path === '/auth/continue') return { view: 'handoff', key, email: p.get('email') || '' };
   if (path === '/demo') return { view: 'app', ws: 'home', demo: true, enquiry: '', filter: 'all', teach: '', key: 'app' };
   if (path.startsWith('/app')) {
@@ -148,6 +150,8 @@ export default function App() {
     page = <Flow key={route.key} init={route.init} draft={draft} onHome={home} onSave={onSave} sim={sim} review={review} onScreen={(s) => setFlowScreen(s)} {...common} />;
   } else if (route.view === 'save') {
     page = <Verify key={route.key} draft={draft} review={review} onSetup={home} onHome={home} onBack={() => go(draft ? '/start?state=restore' : '/start', { fresh: true })} onDone={onVerified} onPreviewDone={onPreviewDone} {...common} />;
+  } else if (route.view === 'bo') {
+    page = <Suspense fallback={<div className="kc adm adm-loading" aria-busy="true" role="status"><p>Opening the back office…</p></div>}><BackOffice sub={route.sub} id={route.id} nav={route.nav} go={go} onHome={home} theme={theme} onToggleTheme={toggleTheme} /></Suspense>;
   } else if (route.view === 'ops') {
     page = <Ops key={route.key} onHome={home} onSignIn={() => go('/signin?next=ops')} theme={theme} onToggleTheme={toggleTheme} />;
   } else if (route.view === 'signin' || route.view === 'handoff' || (route.view === 'app' && checked && !session && !review && !demo && !route.demo)) {
