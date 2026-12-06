@@ -532,7 +532,7 @@ export default class Flow extends Component {
 
               {c === 'idle' && !this.props.review && (<>
                 <div>
-                  <span className="kc-kicker">Step 3 of 6 · Hear {kname}</span>
+                  <span className="kc-kicker">Step 3 of 7 · Hear {kname}</span>
                   <h1 className="kc-h2" style={{ marginTop: 10 }}>Hear {kname} answer as {bizNameOr}.</h1>
                   <p className="kc-sub">{kname} plays a short example call in your browser, using the details you just checked. Turn your sound on.</p>
                 </div>

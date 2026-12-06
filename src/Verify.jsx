@@ -128,7 +128,7 @@ export default function Verify({ mode: flow = 'save', draft, review, note, initi
 
           {(step === 'email' || step === 'sending') && (
             <form onSubmit={send} noValidate>
-              <span className="kc-kicker">{signin ? 'Sign in' : 'Step 4 of 6 · Save ' + kname}</span>
+              <span className="kc-kicker">{signin ? 'Sign in' : 'Step 4 of 7 · Save ' + kname}</span>
               <h1>{signin ? 'Sign in to your workspace' : 'Where should we send your code?'}</h1>
               <p className="vf-lead">{signin ? 'Enter the work email you used when you set up Klaro. We’ll email you a 6-digit code. No password needed.' : 'We’ll email you a 6-digit code. Enter it here to save ' + kname + ' for ' + biz + '. This email is what links you to your workspace. No password needed.'}</p>
               {note && <div className="kc-banner banner-info"><span className="ico"><Icon name="info" size="sm" /></span><div>{note}</div></div>}
@@ -175,7 +175,7 @@ export default function Verify({ mode: flow = 'save', draft, review, note, initi
 
           {(step === 'code' || step === 'checking') && (
             <form onSubmit={check} noValidate>
-              <span className="kc-kicker">{signin ? 'Sign in' : 'Step 4 of 6'} · Check your email</span>
+              <span className="kc-kicker">{signin ? 'Sign in' : 'Step 4 of 7'} · Check your email</span>
               <h1>Enter the 6-digit code</h1>
               <p className="vf-lead">{mode === 'preview' ? 'In preview mode no email is sent.' : <>We sent it to <b>{email.trim()}</b>.</>} <button type="button" className="vf-link" onClick={() => setStep('email')}>Change email</button></p>
               {joining && <div className="kc-banner banner-info"><span className="ico"><Icon name="info" size="sm" /></span><div><b>Your company already has a workspace: {joining}.</b> You’ll join it as a team member. Your draft won’t replace theirs.</div></div>}
@@ -206,7 +206,7 @@ export default function Verify({ mode: flow = 'save', draft, review, note, initi
 
           {step === 'expired' && (
             <div>
-              <span className="kc-kicker">{signin ? 'Sign in' : 'Step 4 of 6'} · New code needed</span>
+              <span className="kc-kicker">{signin ? 'Sign in' : 'Step 4 of 7'} · New code needed</span>
               <h1>That code no longer works</h1>
               <p className="vf-lead">{codeErr || 'Codes last 10 minutes.'} Send a new one to <b>{email.trim()}</b>.{signin ? '' : ' Your draft stays exactly as it is.'}</p>
               {!signin && <div className="kc-banner banner-warn" role="status"><span className="ico"><Icon name="clock" size="sm" /></span><div><b>Nothing was lost.</b> {kname}’s name, services, greeting and test call are still here.<Tag kind="recovery" show={ann} /></div></div>}
@@ -219,7 +219,7 @@ export default function Verify({ mode: flow = 'save', draft, review, note, initi
 
           {step === 'done' && result && (
             <div>
-              <span className="kc-kicker">{signin ? 'Signed in' : 'Step 4 of 6 · Saved'}</span>
+              <span className="kc-kicker">{signin ? 'Signed in' : 'Step 4 of 7 · Saved'}</span>
               <h1>{result.joined ? 'You’ve joined ' + wsBiz : signin || !result.created ? 'Welcome back to ' + wsBiz : kname + ' is saved'}</h1>
               <p className="vf-lead">
                 {result.preview ? 'Preview only: this opens a sample workspace.'

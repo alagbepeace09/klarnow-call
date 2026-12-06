@@ -86,12 +86,12 @@ export function SetupFlow({ ws, role, save, saving, go, step: stepIn, me, design
     <div className="a-page su">
       <nav className="su-steps" aria-label="Setup steps">
         <span className="su-done"><Icon name="check" size="sm" />Receptionist saved</span>
-        {labels.map((l, i) => <button key={l} className={'su-step' + (step === i + 1 ? ' on' : '') + (i + 1 < step ? ' done' : '')} aria-current={step === i + 1 ? 'step' : undefined} onClick={() => i + 1 <= step && goStep(i + 1)} disabled={i + 1 > step}><b>{String(i + 4).padStart(2, '0')}</b>{l}</button>)}
+        {labels.map((l, i) => <button key={l} className={'su-step' + (step === i + 1 ? ' on' : '') + (i + 1 < step ? ' done' : '')} aria-current={step === i + 1 ? 'step' : undefined} onClick={() => i + 1 <= step && goStep(i + 1)} disabled={i + 1 > step}><b>{String(i + 5).padStart(2, '0')}</b>{l}</button>)}
       </nav>
 
       {step === 1 && (
         <form className="a-card su-card" onSubmit={next1} noValidate>
-          <p className="a-eyebrow">Step 04 of 06</p>
+          <p className="a-eyebrow">Step 05 of 07</p>
           <h1 className="su-h" tabIndex={-1} ref={top}>Decide how enquiries reach you</h1>
           <p className="a-p">Every enquiry lands in this workspace, and a summary is emailed to the people below: when {ws.klaro} takes one (once your number is live), and when a teammate adds one by hand. Choose who gets it and what {ws.klaro} asks every caller.</p>
           <div className="su-sec">
@@ -115,7 +115,7 @@ export function SetupFlow({ ws, role, save, saving, go, step: stepIn, me, design
 
       {step === 2 && (
         <form className="a-card su-card" onSubmit={next2} noValidate>
-          <p className="a-eyebrow">Step 05 of 06</p>
+          <p className="a-eyebrow">Step 06 of 07</p>
           <h1 className="su-h" tabIndex={-1} ref={top}>Your business phone number</h1>
           <p className="a-p">Tell us the number customers call today, and how calls should reach {ws.klaro}.</p>
           <div className="a-field su-narrow">
@@ -145,7 +145,7 @@ export function SetupFlow({ ws, role, save, saving, go, step: stepIn, me, design
       {step === 3 && (
         <div className="a-card su-card su-ready">
           <Klaro mood="success" size={110} decorative />
-          <p className="a-eyebrow">Step 06 of 06</p>
+          <p className="a-eyebrow">Step 07 of 07</p>
           <h1 className="su-h" tabIndex={-1} ref={top}>Your receptionist workspace is ready</h1>
           <ul className="su-sum">
             <li><Icon name="mail" size="sm" /><span>Enquiries emailed to <b>{h.emails.join(', ') || 'nobody yet'}</b></span></li>

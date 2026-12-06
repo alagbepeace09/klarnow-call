@@ -150,7 +150,7 @@ export function Confirm({ open, title, body, confirm = 'Confirm', danger, reason
     back.current = document.activeElement;
     setWhy(''); setTypedVal(''); setErr(''); setBusy(false);
     setVals(Object.fromEntries((fields || []).map((f) => [f.id, f.value != null ? f.value : ''])));
-    const t = setTimeout(() => { const f = box.current && box.current.querySelector('input, textarea, select, button.bo-go'); if (f) f.focus(); }, 30);
+    const t = setTimeout(() => { const f = box.current && box.current.querySelector('input, textarea, select, button.bo-confirm'); if (f) f.focus(); }, 30);
     const key = (e) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'Tab' && box.current) {
@@ -199,7 +199,7 @@ export function Confirm({ open, title, body, confirm = 'Confirm', danger, reason
         {err && <p className="bo-err" role="alert">{err}</p>}
         <div className="a-actions bo-modal-act">
           <button className="ab ab-light" onClick={onClose}>Cancel</button>
-          <button className={'ab bo-go ' + (danger ? 'ab-danger' : 'ab-dark')} disabled={!ready || busy} onClick={go}>{busy ? 'Saving…' : confirm}</button>
+          <button className={'ab bo-confirm ' + (danger ? 'ab-danger' : 'ab-dark')} disabled={!ready || busy} onClick={go}>{busy ? 'Saving…' : confirm}</button>
         </div>
       </div>
     </div>
